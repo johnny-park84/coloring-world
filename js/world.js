@@ -14,7 +14,7 @@ void main(){vUv=uv;vec3 p=position;float px=uv.x*1000.,py=(1.-uv.y)*750.,z=p.z+u
  vec3 n=normalize(normalMatrix*normal);vL=mix(1.,.62+.5*max(dot(n,normalize(vec3(.35,.55,.75))),0.),uLit);
  if(uK<.5){float k=pow(1.-uv.x,1.6);z+=sin(uv.x*7.-uT*7.)*.5*k;}
  else if(uK<1.5){float a=.05+.85*(.5+.5*sin(uT*10.));float s=p.x<0.?-1.:1.;float x=p.x;p.x=x*cos(a)-s*z0*sin(a);z=abs(x)*sin(a)+z0*cos(a);}
- else if(uK>2.5&&uK<3.5){float ly=uLegY>0.?uLegY:470.;float fy=uFoot>0.?uFoot:642.;if(py>ly&&(uLegB.x<=0.||(px>uLegR.x&&px<uLegR.y))){float ph=uLegB.x>0.?(px<uLegB.x?0.:(px<uLegB.y?3.14:(px<uLegB.z?0.:3.14))):(uLegX>0.?(px<uLegX?0.:3.14):(px<340.?0.:(px<450.?3.14:(px<550.?0.:3.14))));p.x+=sin(uT*6.+ph)*uLegA*min(1.,(py-ly)/max(1.,fy-ly));}
+ else if(uK>2.5&&uK<3.5){float ly=uLegY>0.?uLegY:470.;float fy=uFoot>0.?uFoot:642.;if(py>ly){float kk=min(1.,(py-ly)/max(1.,fy-ly));if(uLegB.x>0.){float w=26.;float sg=(1.-2.*smoothstep(uLegB.x-w,uLegB.x+w,px))*(1.-2.*smoothstep(uLegB.y-w,uLegB.y+w,px))*(1.-2.*smoothstep(uLegB.z-w,uLegB.z+w,px))*smoothstep(uLegR.x-w,uLegR.x+w,px)*(1.-smoothstep(uLegR.y-w,uLegR.y+w,px));p.x+=sin(uT*6.)*uLegA*kk*sg;}else{float ph=uLegX>0.?(px<uLegX?0.:3.14):(px<340.?0.:(px<450.?3.14:(px<550.?0.:3.14)));p.x+=sin(uT*6.+ph)*uLegA*kk;}}
   if(uLegX<=0.&&px>600.&&py<330.)p.y+=sin(uT*3.)*.1*(330.-py)/200.;}
  if(uSkin>.5){float wt[8];wt[0]=aW0.x;wt[1]=aW0.y;wt[2]=aW0.z;wt[3]=aW0.w;wt[4]=aW1.x;wt[5]=aW1.y;wt[6]=aW1.z;wt[7]=aW1.w;
   vec3 q=vec3(p.x,p.y,z),acc=vec3(0.);float sw=0.;
@@ -235,7 +235,7 @@ function loop(){
    c.jumpy=(c.k===3||c.k===4)&&(ms.indexOf('jump')>=0||!(c.t&&c.t.moves));c.jumpRate=ms.indexOf('jump')>=0?1/2.5:1/7;c.jt=0}
   if(c.moves.length>1&&(c.mvT-=dt)<=0){c.mi=(c.mi+1)%c.moves.length;c.mv=c.moves[c.mi];c.mvT=4+Math.random()*4}
   c.hopNow=c.mv==='hop';c.runNow=c.mv==='run';
-  if(c.jumpy&&!c.hopNow&&c.jt<=0&&!(c.rest>0)&&Math.random()<dt*c.jumpRate)c.jt=.75;
+  if(c.jumpy&&!c.hopNow&&!c.ent&&c.jt<=0&&!(c.rest>0)&&Math.random()<dt*c.jumpRate)c.jt=.75;
   if(!entHold){const air=c.k===0||c.k===1,hop=c.hopNow,run=c.runNow;
    if(c.tx===undefined){if(c.k===0)c.pos.set(c.fx,c.fy,c.fz);else if(c.k===2)c.pos.set(c.lane*.7,c.base,0);c.cy=air?c.pos.y||4:0;pickTarget(c)}
    const spd=(c.k===4?1.15:run?2.1:hop?1.7:c.k===2?2.6:c.k===3?1.1:c.k===0?1.6:2.0)*c.sp;
