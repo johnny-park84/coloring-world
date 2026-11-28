@@ -266,7 +266,8 @@ function loadFolderModels(onEach){
 
 /* ---------- drawings 폴더: 흰 배경 + 검은 선 그림을 자동으로 도안으로 ----------
    drawings/drawings.json 예: [{"file":"cat.png","name":"고양이","move":"walk"}]
-   move: walk(걷기) hop(깡총) swim(헤엄·날기) flap(나비처럼 파닥)  /  flip:true 면 좌우 뒤집기(머리가 오른쪽을 보게) */
+   move: walk(걷기) run(달리기) hop(깡총) jump(가끔 점프) swim(헤엄·날기) flap(나비처럼 파닥)
+   여러 개는 배열로: ["run","jump"] 달리며 점프, ["walk","hop"] 걷다가 깡총  /  flip:true 면 좌우 뒤집기 */
 const DRAW_PAL=['#fda4af','#fcd34d','#86efac','#93c5fd','#c4b5fd','#f9a8d4','#fdba74','#67e8f9','#bef264','#fca5a5'];
 function buildDrawing(im,m){
  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
@@ -294,8 +295,8 @@ function buildDrawing(im,m){
  const bodyG=body.slice();for(let it=0;it<3;it++){const b2=bodyG.slice();for(let i=0;i<N;i++)if(bodyG[i]){const X=i%W;if(X>0)b2[i-1]=1;if(X<W-1)b2[i+1]=1;if(i>=W)b2[i-W]=1;if(i+W<N)b2[i+W]=1}bodyG.set(b2)}
  const img={lines:mk(i=>L2[i]&&!out[i]?LINE:0),mask:mk(i=>bodyG[i]?LINE:0)};img.ilines=img.lines;img.imask=img.mask;
  img.sample=mk(i=>id[i]?hex(DRAW_PAL[id[i]%DRAW_PAL.length]):0);
- const mv=m.move||'walk',kind=mv==='swim'?0:mv==='flap'?1:3;
- return {id:'d-'+m.file,name:m.name||m.file,kind,w:m.w||4.2,foot:kind===3?maxY:0,hop:mv==='hop',legY:900,raster:true,drawn:true,
+ const mvs=(Array.isArray(m.move)?m.move:[m.move||'walk']).map(String),mv=mvs[0],kind=mvs.indexOf('swim')>=0?0:mvs.indexOf('flap')>=0?1:3;
+ return {id:'d-'+m.file,name:m.name||m.file,kind,w:m.w||4.2,foot:kind===3?maxY:0,hop:mv==='hop',run:mv==='run',moves:kind===3?mvs:null,legY:900,raster:true,drawn:true,
   shapes:[],lines:[],dots:[],rings:[],P:[],L:[],D:[],R:[],img};
 }
 function loadFolderDrawings(onEach){

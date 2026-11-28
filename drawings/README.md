@@ -5,12 +5,13 @@
 
 ```json
 [
-  { "file": "cat.png", "name": "고양이", "move": "walk" },
+  { "file": "cat.png", "name": "고양이", "move": ["run", "jump"] },
   { "file": "bird.png", "name": "새", "move": "swim", "flip": true }
 ]
 ```
 
-- `move`: `walk` 걷기(기본) · `hop` 깡총깡총 · `swim` 둥실둥실 떠다니기(물고기·새) · `flap` 나비처럼 파닥이기(앞에서 본 날개 그림)
+- `move`: `walk` 걷기(기본) · `run` 달리기 · `hop` 깡총깡총 · `jump` 가끔 점프 · `swim` 둥실둥실 떠다니기(물고기·새) · `flap` 나비처럼 파닥이기(앞에서 본 날개 그림)
+- 움직임 섞기: `"move": ["run", "jump"]` 달리면서 가끔 점프 · `["walk", "hop"]` 몇 초마다 걷기와 깡총을 번갈아
 - `flip`: `true`로 하면 좌우를 뒤집어요. 걷는 친구는 머리가 오른쪽을 봐야 앞으로 걸어가요.
 - `w`: 크기(기본 4.2). 크게 하려면 5, 작게 하려면 3처럼 적어요.
 

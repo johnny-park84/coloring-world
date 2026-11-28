@@ -205,6 +205,10 @@ function addCreature(t,img,fresh,glit){
 }
 function removeC(c){R.sc.remove(c.grp);R.sc.remove(c.sh);c.geos.forEach(g=>g.dispose());c.texs.forEach(x=>x.dispose());c.mats.forEach(m=>m.dispose())}
 
+function pickTarget(c){const air=c.k===0||c.k===1,R=c.k===2?7.5:air?8.5:7;
+ let x,z,k=0;do{const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*R;x=Math.cos(a)*r;z=Math.sin(a)*r*.75+1;k++}
+ while(k<8&&Math.hypot(x-c.pos.x,z-c.pos.z)<R*.6);
+ c.tx=x;c.tz=z;c.rest=0;if(air)c.ty=c.k===0?2.8+Math.random()*3.6:2+Math.random()*2.2}
 function angLerp(a,b,t){let d=((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;return a+d*t}
 
 let running=false,lastT=0;
@@ -217,22 +221,40 @@ function loop(){
  R.env.update(t,dt);
  for(const c of crew){
   const tt=t+c.off;c.prev.copy(c.pos);
-  if(c.k===0){const w=.18*c.sp;c.pos.set(c.fx+c.A*Math.sin(w*tt),c.fy+Math.sin(tt*.9)*.6,c.fz+c.B*Math.sin(2*w*tt))}
-  else if(c.k===2){c.a+=dt*c.sp*.55;c.pos.set(Math.cos(c.a)*c.lane,c.base+Math.abs(Math.sin(tt*12))*.04,Math.sin(c.a)*c.lane)}
-  else{const gr=c.k>=3,lim=gr?(c.t&&(c.t.run||c.t.hop)?8:6.2):10,spd=c.k===4?1.15:c.t&&c.t.run?2.1:c.t&&c.t.hop?1.7:gr?1.1:2.2;c.a+=(Math.random()-.5)*dt*3;
-   const d=Math.hypot(c.pos.x,c.pos.z);if(d>lim){const toC=Math.atan2(-c.pos.z,-c.pos.x);c.a=angLerp(c.a,toC,dt*2)}
-   const hm=c.t&&c.t.hop?(Math.sin(tt*4.2)>0?1.9:.08):1;c.pos.x+=Math.cos(c.a)*spd*c.sp*dt*hm;c.pos.z+=Math.sin(c.a)*spd*c.sp*dt*hm;
-   c.pos.y=c.k===4?0:c.t&&c.t.hop?c.base+Math.max(0,Math.sin(tt*4.2))*1.15:c.k===3?c.base+(c.t&&c.t.run?Math.abs(Math.sin(tt*10))*.16:Math.abs(Math.sin(tt*6))*.07):2.6+Math.sin(tt*1.7)*.8}
+  /* 아무 곳이나 목표를 정해 가다가, 도착하면 (가끔 쉬었다가) 새 목표로 — 빙빙 돌지 않게 */
+  /* 움직임 섞기: 목록이 있으면 몇 초마다 바꾸고, 땅 친구는 가끔 점프 */
+  if(c.mv===undefined){const ms=(c.t&&c.t.moves&&c.t.moves.length)?c.t.moves:[c.t&&c.t.hop?'hop':c.t&&c.t.run?'run':'walk'];
+   c.moves=ms.filter(m=>m!=='jump');if(!c.moves.length)c.moves=['walk'];c.mi=0;c.mv=c.moves[0];c.mvT=4+Math.random()*4;
+   c.jumpy=(c.k===3||c.k===4)&&(ms.indexOf('jump')>=0||!(c.t&&c.t.moves));c.jumpRate=ms.indexOf('jump')>=0?1/2.5:1/7;c.jt=0}
+  if(c.moves.length>1&&(c.mvT-=dt)<=0){c.mi=(c.mi+1)%c.moves.length;c.mv=c.moves[c.mi];c.mvT=4+Math.random()*4}
+  c.hopNow=c.mv==='hop';c.runNow=c.mv==='run';
+  if(c.jumpy&&!c.hopNow&&c.jt<=0&&!(c.rest>0)&&Math.random()<dt*c.jumpRate)c.jt=.75;
+  {const air=c.k===0||c.k===1,hop=c.hopNow,run=c.runNow;
+   if(c.tx===undefined){if(c.k===0)c.pos.set(c.fx,c.fy,c.fz);else if(c.k===2)c.pos.set(c.lane*.7,c.base,0);c.cy=air?c.pos.y||4:0;pickTarget(c)}
+   const spd=(c.k===4?1.15:run?2.1:hop?1.7:c.k===2?2.6:c.k===3?1.1:c.k===0?1.6:2.0)*c.sp;
+   const dx=c.tx-c.pos.x,dz=c.tz-c.pos.z,d=Math.hypot(dx,dz);
+   if(c.rest>0){c.rest-=dt;if(c.rest<=0)pickTarget(c)}
+   else if(d<(c.k===2?1.4:.7)){if(Math.random()<(c.k===4||c.k===2?0:.45))c.rest=.6+Math.random()*2.2;else pickTarget(c)}
+   else{const want=Math.atan2(dz,dx);c.a=angLerp(c.a,want,Math.min(1,dt*(c.k===2?1.3:2.2)));
+    const hm=hop?(Math.sin(tt*4.2)>0?1.9:.08):c.jt>0?1.35:1,slow=Math.min(1,d/1.5)*.6+.4;
+    c.pos.x+=Math.cos(c.a)*spd*dt*hm*slow;c.pos.z+=Math.sin(c.a)*spd*dt*hm*slow}
+   if(air){c.cy+=(c.ty-c.cy)*Math.min(1,dt*.8);c.pos.y=c.cy+Math.sin(tt*(c.k===0?.9:1.7))*(c.k===0?.4:.5)}
+   else if(c.k===4)c.pos.y=0;
+   else if(c.k===2)c.pos.y=c.base+(c.rest>0?0:Math.abs(Math.sin(tt*12))*.04);
+   else if(hop)c.pos.y=c.base+(c.rest>0?0:Math.max(0,Math.sin(tt*4.2))*1.15);
+   else c.pos.y=c.base+(run?Math.abs(Math.sin(tt*10))*.16:Math.abs(Math.sin(tt*6))*.07);
+   if(c.jt>0&&!air){c.jt-=dt;const q=Math.max(0,c.jt)/.75;c.pos.y+=Math.sin(Math.PI*(1-q))*(c.k===4?.9:1.1)}}
   if(c.mixer)c.mixer.update(dt);
   if(c.still)c.lift.rotation.z=Math.sin(tt*8)*.06;
   const vx=c.pos.x-c.prev.x,vz=c.pos.z-c.prev.z;
   if(vx*vx+vz*vz>1e-7)c.head=angLerp(c.head,Math.atan2(-vz,vx),Math.min(1,dt*5));
   c.grp.position.copy(c.pos);c.grp.rotation.y=c.head;
   if(c.k===0)c.grp.rotation.z=Math.sin(tt*.9)*.12;
-  if(c.t&&c.t.hop)c.grp.rotation.z=Math.sin(tt*4.2)>0?Math.cos(tt*4.2)*.28:0;
-  const age=t-c.born,s=c.fresh&&age<1?1-Math.pow(1-age,3)*Math.cos(age*9)*.9:1;c.grp.scale.setScalar(Math.max(.01,s));if(c.t&&c.t.hop){const hp=Math.sin(tt*4.2),sy=hp>0?1+.1*Math.cos(tt*4.2):1-.14*(-hp);c.grp.scale.y*=sy;c.grp.scale.x*=1+(1-sy)*.5}
+  if(c.hopNow)c.grp.rotation.z=c.rest>0?0:Math.sin(tt*4.2)>0?Math.cos(tt*4.2)*.28:0;
+  else if(c.k===3||c.k===4)c.grp.rotation.z=c.jt>0?Math.cos(Math.PI*(1-c.jt/.75))*.22:0;
+  const age=t-c.born,s=c.fresh&&age<1?1-Math.pow(1-age,3)*Math.cos(age*9)*.9:1;c.grp.scale.setScalar(Math.max(.01,s));if(c.hopNow&&!(c.rest>0)){const hp=Math.sin(tt*4.2),sy=hp>0?1+.1*Math.cos(tt*4.2):1-.14*(-hp);c.grp.scale.y*=sy;c.grp.scale.x*=1+(1-sy)*.5}
   c.sh.position.x=c.pos.x;c.sh.position.z=c.pos.z;const air=c.k===0||c.k===1;c.sh.scale.setScalar((air?.4:.7)*c.w/3.6);
-  const ut=c.t&&c.t.run?tt*1.7:tt;c.mats.forEach(m=>{if(m.uniforms&&m.uniforms.uT)m.uniforms.uT.value=ut;else if(m.userData.uT)m.userData.uT.value=tt});
+  const ut=c.runNow?tt*1.7:tt;c.mats.forEach(m=>{if(m.uniforms&&m.uniforms.uT)m.uniforms.uT.value=ut;else if(m.userData.uT)m.userData.uT.value=tt});
   c.parts.forEach(p=>p.a&&p.a(p.g,tt));
   c.bones.forEach(b=>{b.a(b.o,tt);b.o.updateMatrix();b.m.setFromMatrix4(b.o.matrix)});
  }
