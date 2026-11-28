@@ -81,7 +81,7 @@ $('#tools').onclick=e=>{const b=e.target.closest('.tool');if(!b)return;
 $('#stamps').innerHTML=STAMPS.map(([k,n])=>`<button class="stamp" data-s="${k}" aria-label="${n}"><canvas width="96" height="96"></canvas></button>`).join('');
 $('#stamps').onclick=e=>{const b=e.target.closest('.stamp');if(b)choose('stamp',b.dataset.s)};
 /* 스티커: 어디에나 어울리는 장식, 끌어서 원하는 곳에 놓아요 */
-const STICKERS=[['crown','왕관'],['hat','꼬깔모자'],['tophat','실크햇'],['bow','리본'],['icecream','아이스크림'],['wand','마법봉'],['balloon','풍선'],['gift','선물상자'],['umbrella','우산'],['wingL','왼쪽 날개'],['wingR','오른쪽 날개'],['cloudbow','구름 무지개']];
+const STICKERS=[['crown','왕관'],['hat','꼬깔모자'],['tophat','실크햇'],['bow','리본'],['bigstar','별'],['wand','마법봉'],['balloon','풍선'],['gift','선물상자'],['umbrella','우산'],['wingL','왼쪽 날개'],['wingR','오른쪽 날개'],['cloudbow','구름 무지개']];
 /* 스티커마다 붙는 크기 */
 const STK_SIZE={wingL:1.7,wingR:1.7,cloudbow:1.6,umbrella:1.25};
 $('#stickers').innerHTML=STICKERS.map(([k,n])=>`<button class="stamp" data-k="${k}" aria-label="${n}"><canvas width="96" height="96"></canvas></button>`).join('');
@@ -141,6 +141,7 @@ function sticker(ctx,kind,px,py,R,color){
   x.fillStyle='#fde68a';[[.85,-.8,.09],[.9,.05,.07],[-.15,-.75,.07]].forEach(q=>{x.beginPath();x.arc(q[0],q[1],q[2],0,7);x.fill()})}
  else if(kind==='balloon'){x.strokeStyle='#6b7280';x.lineWidth=.04;x.beginPath();x.moveTo(0,.38);x.quadraticCurveTo(.18,.65,-.05,.95);x.stroke();
   ell(0,-.25,.45,.58,col,'rgba(0,0,0,.25)',.04);x.fillStyle=col;x.beginPath();x.moveTo(-.08,.36);x.lineTo(.08,.36);x.lineTo(0,.28);x.closePath();x.fill();ell(-.17,-.48,.08,.15,'rgba(255,255,255,.65)')}
+ else if(kind==='bigstar'){x.fillStyle='#facc15';x.strokeStyle='#d97706';x.lineWidth=.07;x.lineJoin='round';starPath(x,0,.04,.85,.4);x.fill();x.stroke();x.fillStyle='rgba(255,255,255,.75)';x.beginPath();x.ellipse(-.18,-.22,.12,.07,-.6,0,7);x.fill()}
  else if(kind==='icecream'){x.fillStyle='#e0a458';x.strokeStyle='#b7791f';x.lineWidth=.05;x.beginPath();x.moveTo(-.38,-.05);x.lineTo(0,.95);x.lineTo(.38,-.05);x.closePath();x.fill();x.stroke();
   x.save();x.clip();x.strokeStyle='rgba(183,121,31,.7)';x.lineWidth=.04;for(let k=-1;k<=1;k+=.25){x.beginPath();x.moveTo(k-.4,-.05);x.lineTo(k+.4,.95);x.moveTo(k+.4,-.05);x.lineTo(k-.4,.95);x.stroke()}x.restore();
   ell(0,-.3,.46,.38,col,'rgba(0,0,0,.2)',.04);x.fillStyle=col;x.beginPath();x.moveTo(-.46,-.25);x.quadraticCurveTo(-.3,.05,-.15,-.08);x.quadraticCurveTo(0,.08,.15,-.08);x.quadraticCurveTo(.3,.05,.46,-.25);x.closePath();x.fill();
