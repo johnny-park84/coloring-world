@@ -7,13 +7,21 @@ if (Link.urlRoom()) room = Link.urlRoom(); /* 시험 페이지에서 코드를 �
 $('#code').textContent = room;
 
 let link = null, tabletSeen = 0;
+/* 코드 안내 상자: 누르면 접히고 다시 누르면 펼쳐져요 (null = 연결되면 저절로 접기) */
+let codeFold = null;
+try { const f = localStorage.getItem('cw-codefold'); if (f === '1') codeFold = true; } catch (e) {}
+$('#codeBox').onclick = function () {
+  codeFold = !$('#codeBox').classList.contains('small');
+  try { localStorage.setItem('cw-codefold', codeFold ? '1' : '0'); } catch (e) {}
+  setStat();
+};
 const queue = [];
 let worldReady = false;
 
 function setStat() {
   const live = Date.now() - tabletSeen < 20000;
   $('#stat').textContent = !link ? '연결 준비 중' : live ? '태블릿 연결됨' : '태블릿을 기다리는 중';
-  $('#codeBox').className = live ? 'small' : '';
+  $('#codeBox').className = (codeFold === null ? live : codeFold) ? 'small' : '';
 }
 
 let toastT = 0;
@@ -130,14 +138,5 @@ document.addEventListener('keydown', musicKick);
 $('#music').onclick = function () { Music.toggle(); musicLabel(); };
 musicLabel();
 
-/* 대기 모드 막기: LG 올레드 TV는 전체 화면에서 동영상이 재생 중이면 화면 보호기/대기 모드로 넘어가지 않아요.
- * 그래서 놀이 나라 뒤에서 보이지 않는 작은 검은 동영상을 계속 재생해요. */
-const awake = $('#awake');
-awake.muted = true;
-function keepAwake() {
-  try { const r = awake.play(); if (r && r.catch) r.catch(function () {}); } catch (e) {}
-}
-keepAwake();
-document.addEventListener('click', keepAwake);
-document.addEventListener('keydown', keepAwake);
-setInterval(function () { if (awake.paused) keepAwake(); }, 15000);
+/* 오래 켜 두어도 느려지지 않게 2시간마다 조용히 새로고침해요 (친구들은 TV에 저장돼 있어서 그대로예요) */
+setTimeout(function () { location.reload(); }, 2 * 60 * 60 * 1000);

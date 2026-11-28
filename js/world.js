@@ -1,3 +1,5 @@
+/* 화질 설정: 기본은 TV용 가벼운 모드 */
+const HQ=/[?&]q=high/.test(location.search),RSCALE=HQ?1:.62,FPS=HQ?60:30;
 /* TV: 3D 놀이 나라 */
 const KEY='coloring-world-tv-v1';
 let MAXC=10,demo=false;
@@ -33,7 +35,8 @@ function initWorld(){
  if(R)return true;
  if(!window.THREE){const m=$('#msg');m.textContent='3D 그림 도구를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.';m.classList.remove('hidden');return false}
  const T=THREE,cv=$('#gl');
- const ren=new T.WebGLRenderer({canvas:cv,antialias:true});ren.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+ /* TV는 힘이 약해서 가볍게: 낮은 해상도로 그려서 화면에 맞게 키우고, 1초에 30번만 그려요 (?q=high 이면 고화질) */
+ const ren=new T.WebGLRenderer({canvas:cv,antialias:HQ,powerPreference:'high-performance'});ren.setPixelRatio(1);
  const sc=new T.Scene();
  const cam=new T.PerspectiveCamera(45,1,.1,200);
  const env=buildParty(T,sc);
@@ -41,7 +44,7 @@ function initWorld(){
  const shadowG=new T.CircleGeometry(1.4,24);
  R={T,ren,sc,cam,env,shadowM,shadowG,clock:new T.Clock()};
  R.blank=new T.DataTexture(new Uint8Array([0,0,0,255]),1,1);R.blank.needsUpdate=true;
- function size(){const w=innerWidth,h=innerHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.fov=w/h<1.2?60:45;cam.updateProjectionMatrix()}
+ function size(){const w=innerWidth,h=innerHeight;ren.setSize(Math.round(w*RSCALE),Math.round(h*RSCALE),false);cam.aspect=w/h;cam.fov=w/h<1.2?60:45;cam.updateProjectionMatrix()}
  addEventListener('resize',size);size();
  loadModel();
  loop();return true;
@@ -72,7 +75,7 @@ function skinWeights(t,nx,ny){
  return[W0,W1];
 }
 function inflateGeos(T,img,w,h,k,Rv){
- const sx=160,sy=120,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');x.drawImage(img,0,0,W,H);
+ const sx=100,sy=75,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');x.drawImage(img,0,0,W,H);
  const a=x.getImageData(0,0,W,H).data,nx=sx+1,ny=sy+1,d=new Float32Array(nx*ny);
  for(let iy=0;iy<ny;iy++)for(let ix=0;ix<nx;ix++){const px=Math.min(W-1,Math.round(ix/sx*W)),py=Math.min(H-1,Math.round(iy/sy*H));d[iy*nx+ix]=a[(py*W+px)*4+3]>128?1e9:0}
  const q=Math.SQRT2;
@@ -161,7 +164,7 @@ function addCreature(t,img,fresh,glit){
   const pds=PARTS[t.id],BR=[],BP=[],BZ=[];
   for(let b=0;b<8;b++){BR.push(new T.Matrix3());BP.push(new T.Vector3());BZ.push(0)}
   pds.forEach((pd,b)=>{BP[b].set((pd.pv[0]/W-.5)*w,(.5-pd.pv[1]/H)*h,0);BZ[b]=pd.z||0;if(b&&pd.a)bones.push({o:new T.Object3D(),m:BR[b],a:pd.a})});
-  const [W0,W1]=skinWeights(t,161,121);
+  const [W0,W1]=skinWeights(t,101,76);
   inflateGeos(T,img,w,h,k).forEach(g=>{g.setAttribute('aW0',new T.BufferAttribute(W0,4));g.setAttribute('aW1',new T.BufferAttribute(W1,4));geos.push(g);
    const m=new T.ShaderMaterial({vertexShader:VS,fragmentShader:FS,side:T.DoubleSide,uniforms:{uMap:{value:tex},uT:{value:0},uK:{value:9},uZ:{value:0},uShade:{value:1},uLit:{value:1},uGlit:{value:gt||R.blank},uHasG:{value:gt?1:0},uSkin:{value:1},uBR:{value:BR},uBP:{value:BP},uBZ:{value:BZ}}});
    mats.push(m);inner.add(new T.Mesh(g,m))});
@@ -183,7 +186,7 @@ function addCreature(t,img,fresh,glit){
    inner.add(pg);parts.push({g:pg,a:pd.a})}
  }
  else if(MODE==='inflate'){inflateGeos(T,img,w,h,k).forEach(g=>{geos.push(g);mk(g,0,1,1)})}
- else{const geo=new T.PlaneGeometry(w,h,100,75),thick=k===1?.07:.24,N=k===1?4:12;geos.push(geo);
+ else{const geo=new T.PlaneGeometry(w,h,50,38),thick=k===1?.07:.24,N=k===1?3:(HQ?12:5);geos.push(geo);
   for(let i=0;i<N;i++){const f=i/(N-1),edge=i===0||i===N-1;mk(geo,(f-.5)*thick,edge?1:.62,0)}}
  if(k===1){inner.rotation.x=-Math.PI/2+1.0;wrap.rotation.y=-Math.PI/2}
  wrap.add(inner);grp.add(wrap);R.sc.add(grp);
@@ -202,8 +205,10 @@ function removeC(c){R.sc.remove(c.grp);R.sc.remove(c.sh);c.geos.forEach(g=>g.dis
 function angLerp(a,b,t){let d=((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;return a+d*t}
 
 let running=false,lastT=0;
+let lastFrame=0;
 function loop(){
  if(!running)return;requestAnimationFrame(loop);
+ const nowMs=performance.now();if(nowMs-lastFrame<1000/FPS-3)return;lastFrame=nowMs;
  const t=R.clock.getElapsedTime(),dt=Math.min(.05,t-lastT);lastT=t;
  R.cam.position.set(Math.sin(t*.08)*3,7.5,19);R.cam.lookAt(0,2.4,0);
  R.env.update(t,dt);

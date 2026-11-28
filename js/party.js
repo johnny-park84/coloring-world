@@ -150,7 +150,7 @@ function buildParty(T, sc) {
   }
 
   /* 흩날리는 꽃잎 */
-  const PN = 240, petalG = new T.PlaneGeometry(.16, .11);
+  const PN = (/[?&]q=high/.test(location.search) ? 240 : 90), petalG = new T.PlaneGeometry(.16, .11);
   const petal = new T.InstancedMesh(petalG, new T.MeshBasicMaterial({ color: 0xffc6dc, side: T.DoubleSide }), PN);
   const pd = [];
   for (let i = 0; i < PN; i++) pd.push({ x: (rnd() - .5) * 34, y: rnd() * 11, z: (rnd() - .5) * 26 - 3, v: .45 + rnd() * .5, ph: rnd() * 6, r: rnd() * 6 });
@@ -176,11 +176,12 @@ function buildParty(T, sc) {
         place(petal, i, p.x, p.y, p.z, 1, 1, 1, t * 1.7 + p.r, t * 1.1 + p.ph, p.r);
       }
       petal.instanceMatrix.needsUpdate = true;
-      for (let i = 0; i < bulbs.length; i++) {
+      this.fr = (this.fr || 0) + 1;
+      if (this.fr % 4 === 0) for (let i = 0; i < bulbs.length; i++) {
         const k = .78 + .22 * Math.sin(t * 2.4 + i * 1.7);
         C.setHex(bulbCols[i % 5]).multiplyScalar(k); bulb.setColorAt(i, C);
       }
-      bulb.instanceColor.needsUpdate = true;
+      if (this.fr % 4 === 0) bulb.instanceColor.needsUpdate = true;
       for (let i = 0; i < balloons.length; i++) {
         const b = balloons[i]; b.g.position.y = b.y + Math.sin(t * .9 + b.ph) * .25; b.g.rotation.z = Math.sin(t * .7 + b.ph) * .08;
       }
