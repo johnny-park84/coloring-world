@@ -61,7 +61,7 @@ function receive(m) {
     gi.onerror = function () { done(null); };
     gi.src = m.glit;
     }
-    if (m.stk && !t.raster) {
+    if (m.stk && (!t.raster || t.drawn)) {
       const si = new Image();
       si.onload = function () { addStickers(si); withGlit(); };
       si.onerror = withGlit;
@@ -89,7 +89,7 @@ setStat();
 
 /* 3D 시작 → 유니콘 그림, models 폴더 모델 준비 → 저장된 친구들 불러오기 */
 if (startWorld()) {
-  coreReady.then(function () { return loadFolderModels(); }).then(function () {
+  coreReady.then(function () { return loadFolderDrawings(); }).then(function () { return loadFolderModels(); }).then(function () {
     restoreCrew();
     worldReady = true;
     queue.splice(0).forEach(receive);

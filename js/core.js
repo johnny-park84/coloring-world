@@ -165,6 +165,7 @@ function sampleCanvas(t){
 
 function composeCanvas(t,src){
  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ if(t.drawn){x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(src||cP,0,0);x.drawImage(t.img.lines,0,0);x.globalCompositeOperation='destination-in';x.drawImage(t.img.mask,0,0);return c}
  if(t.raster){x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(src||cP,0,0);x.drawImage(t.img.ilines,0,0);x.globalCompositeOperation='destination-in';x.drawImage(t.img.imask,0,0);return c}
  x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(src||cP,0,0);drawLines(x,t,7);
  x.globalCompositeOperation='destination-in';x.drawImage(maskOf(t),0,0);return c;
@@ -260,5 +261,48 @@ function loadFolderModels(onEach){
    .then(buf=>new Promise((ok,no)=>new THREE.GLTFLoader().parse(buf,'',ok,no)))
    .then(g=>{const t=buildTemplate(g,m.name||m.file,m);t.id='m-'+m.file;t.custom=false;if(m.flip)t.model.flip=true;TPL.push(t);out.push(t);if(onEach)onEach(t)})
    .catch(e=>console.warn('모델을 읽지 못했어요',m.file,e)))});
+  return p.then(()=>out)});
+}
+
+/* ---------- drawings 폴더: 흰 배경 + 검은 선 그림을 자동으로 도안으로 ----------
+   drawings/drawings.json 예: [{"file":"cat.png","name":"고양이","move":"walk"}]
+   move: walk(걷기) hop(깡총) swim(헤엄·날기) flap(나비처럼 파닥)  /  flip:true 면 좌우 뒤집기(머리가 오른쪽을 보게) */
+const DRAW_PAL=['#fda4af','#fcd34d','#86efac','#93c5fd','#c4b5fd','#f9a8d4','#fdba74','#67e8f9','#bef264','#fca5a5'];
+function buildDrawing(im,m){
+ const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ x.fillStyle='#fff';x.fillRect(0,0,W,H);
+ const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,s=Math.min((W-60)/iw,(H-60)/ih),dw=iw*s,dh=ih*s;
+ x.save();if(m.flip){x.translate(W,0);x.scale(-1,1)}x.drawImage(im,(W-dw)/2,(H-dh)/2,dw,dh);x.restore();
+ const D=x.getImageData(0,0,W,H).data,N=W*H,line=new Uint8Array(N);
+ for(let i=0;i<N;i++){const a=D[i*4+3]/255,l=(D[i*4]*.3+D[i*4+1]*.59+D[i*4+2]*.11)*a+255*(1-a);line[i]=l<140?1:0}
+ /* 선을 1px 두껍게 해서 틈 메우기 */
+ const L2=line.slice();for(let i=0;i<N;i++)if(line[i]){const X=i%W;if(X>0)L2[i-1]=1;if(X<W-1)L2[i+1]=1;if(i>=W)L2[i-W]=1;if(i+W<N)L2[i+W]=1}
+ /* 바깥 찾기 */
+ const out=new Uint8Array(N),st=[];const push=i=>{if(!out[i]&&!L2[i]){out[i]=1;st.push(i)}};
+ for(let X=0;X<W;X++){push(X);push((H-1)*W+X)}for(let y=0;y<H;y++){push(y*W);push(y*W+W-1)}
+ while(st.length){const j=st.pop(),X=j%W;if(X>0)push(j-1);if(X<W-1)push(j+1);if(j>=W)push(j-W);if(j+W<N)push(j+W)}
+ /* 안쪽 칸 나누기, 아주 작은 칸은 선으로 */
+ const id=new Int32Array(N);let nid=0;const sizes=[0];
+ for(let i=0;i<N;i++){if(out[i]||L2[i]||id[i])continue;nid++;let cnt=0;st.push(i);id[i]=nid;
+  while(st.length){const j=st.pop(),X=j%W;cnt++;for(const q of [X>0?j-1:-1,X<W-1?j+1:-1,j-W,j+W]){if(q<0||q>=N||out[q]||L2[q]||id[q])continue;id[q]=nid;st.push(q)}}sizes.push(cnt)}
+ for(let i=0;i<N;i++)if(id[i]&&sizes[id[i]]<120){L2[i]=1;id[i]=0}
+ let any=false,minY=H,maxY=0;for(let i=0;i<N;i++)if(!out[i]){any=true;const y=(i/W)|0;if(y<minY)minY=y;if(y>maxY)maxY=y}
+ if(!any)throw new Error('선을 찾지 못했어요');
+ const mk=fn=>{const cc=document.createElement('canvas');cc.width=W;cc.height=H;const cx=cc.getContext('2d'),d=cx.createImageData(W,H);for(let i=0;i<N;i++){const r=fn(i);if(r){d.data[i*4]=r[0];d.data[i*4+1]=r[1];d.data[i*4+2]=r[2];d.data[i*4+3]=r[3]}}cx.putImageData(d,0,0);return cc};
+ const LINE=[34,34,34,255],hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16),255];
+ const body=new Uint8Array(N);for(let i=0;i<N;i++)body[i]=out[i]?0:1;
+ const bodyG=body.slice();for(let it=0;it<3;it++){const b2=bodyG.slice();for(let i=0;i<N;i++)if(bodyG[i]){const X=i%W;if(X>0)b2[i-1]=1;if(X<W-1)b2[i+1]=1;if(i>=W)b2[i-W]=1;if(i+W<N)b2[i+W]=1}bodyG.set(b2)}
+ const img={lines:mk(i=>L2[i]&&!out[i]?LINE:0),mask:mk(i=>bodyG[i]?LINE:0)};img.ilines=img.lines;img.imask=img.mask;
+ img.sample=mk(i=>id[i]?hex(DRAW_PAL[id[i]%DRAW_PAL.length]):0);
+ const mv=m.move||'walk',kind=mv==='swim'?0:mv==='flap'?1:3;
+ return {id:'d-'+m.file,name:m.name||m.file,kind,w:m.w||4.2,foot:kind===3?maxY:0,hop:mv==='hop',legY:900,raster:true,drawn:true,
+  shapes:[],lines:[],dots:[],rings:[],P:[],L:[],D:[],R:[],img};
+}
+function loadFolderDrawings(onEach){
+ if(!window.fetch)return Promise.resolve([]);
+ return fetch('drawings/drawings.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).catch(()=>[]).then(list=>{
+  let p=Promise.resolve();const out=[];
+  (list||[]).forEach(m=>{p=p.then(()=>new Promise(ok=>{const im=new Image();im.onload=()=>{try{const t=buildDrawing(im,m);TPL.push(t);out.push(t);if(onEach)onEach(t)}catch(e){console.warn('그림 도안 실패',m.file,e)}ok()};
+   im.onerror=()=>{console.warn('그림 파일을 못 읽었어요',m.file);ok()};im.src='drawings/'+encodeURIComponent(m.file)}))});
   return p.then(()=>out)});
 }

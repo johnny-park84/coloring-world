@@ -370,7 +370,7 @@ function toast(t){const to=$('#toast');to.textContent=t;to.classList.add('show')
 /* 유니콘 그림, models 폴더 모델 준비되면 카드 다시 그리기/추가 */
 coreReady.then(()=>{
  document.querySelectorAll('.tcard').forEach(b=>{const t=TPL.find(x=>x.id===b.dataset.id);if(t&&t.raster)drawCard(b,t)});
- loadFolderModels(addCard);
+ loadFolderDrawings(addCard).then(()=>loadFolderModels(addCard));
 });
 
 /* ---------- 전체 화면 ----------

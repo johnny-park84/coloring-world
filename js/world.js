@@ -161,7 +161,8 @@ function addCreature(t,img,fresh,glit){
    uniforms:{uMap:{value:tex},uT:{value:0},uK:{value:k},uZ:{value:z},uShade:{value:shade},uLit:{value:lit},uLegY:{value:t.legY||470},uLegX:{value:t.legX||0},uGlit:{value:gt||R.blank},uHasG:{value:gt?1:0}}});mats.push(m);inner.add(new T.Mesh(geo,m))};
  const parts=[];
  const bones=[];
- if(MODE==='parts'&&t.id!=='car'){
+ const MD=MODE==='parts'&&!PARTS[t.id]?'inflate':MODE;
+ if(MD==='parts'&&t.id!=='car'){
   const pds=PARTS[t.id],BR=[],BP=[],BZ=[];
   for(let b=0;b<8;b++){BR.push(new T.Matrix3());BP.push(new T.Vector3());BZ.push(0)}
   pds.forEach((pd,b)=>{BP[b].set((pd.pv[0]/W-.5)*w,(.5-pd.pv[1]/H)*h,0);BZ[b]=pd.z||0;if(b&&pd.a)bones.push({o:new T.Object3D(),m:BR[b],a:pd.a})});
@@ -170,7 +171,7 @@ function addCreature(t,img,fresh,glit){
    const m=new T.ShaderMaterial({vertexShader:VS,fragmentShader:FS,side:T.DoubleSide,uniforms:{uMap:{value:tex},uT:{value:0},uK:{value:9},uZ:{value:0},uShade:{value:1},uLit:{value:1},uGlit:{value:gt||R.blank},uHasG:{value:gt?1:0},uSkin:{value:1},uBR:{value:BR},uBP:{value:BP},uBZ:{value:BZ}}});
    mats.push(m);inner.add(new T.Mesh(g,m))});
  }
- else if(MODE==='parts'){
+ else if(MD==='parts'){
   const full=document.createElement('canvas');full.width=W;full.height=H;full.getContext('2d').drawImage(img,0,0,W,H);
   for(const pd of PARTS[t.id]){
    const pc=document.createElement('canvas');pc.width=W;pc.height=H;const x=pc.getContext('2d');
@@ -186,7 +187,7 @@ function addCreature(t,img,fresh,glit){
     mats.push(m);const me=new T.Mesh(g,m);me.position.set(-px,-py,0);pg.add(me)});
    inner.add(pg);parts.push({g:pg,a:pd.a})}
  }
- else if(MODE==='inflate'){inflateGeos(T,img,w,h,k).forEach(g=>{geos.push(g);mk(g,0,1,1)})}
+ else if(MD==='inflate'){inflateGeos(T,img,w,h,k).forEach(g=>{geos.push(g);mk(g,0,1,1)})}
  else{const geo=new T.PlaneGeometry(w,h,50,38),thick=k===1?.07:.24,N=k===1?3:(HQ?12:5);geos.push(geo);
   for(let i=0;i<N;i++){const f=i/(N-1),edge=i===0||i===N-1;mk(geo,(f-.5)*thick,edge?1:.62,0)}}
  if(k===1){inner.rotation.x=-Math.PI/2+1.0;wrap.rotation.y=-Math.PI/2}
