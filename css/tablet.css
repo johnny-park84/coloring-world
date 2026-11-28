@@ -146,7 +146,7 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.scr,#toast,.tool{transition:none}.hint,.done,.done .star,.done .sp{animation:none}}
 
 /* 누가 칠할까요? (사용자 고르기) */
-.users{flex:1;min-height:0;overflow-y:auto;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:34px;padding:10px 30px}
+.users{flex:1;min-height:0;max-height:62vh;overflow-y:auto;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:34px;padding:10px 30px}
 .uav{position:relative;width:170px;height:170px;border-radius:50%;background:#fff;padding:7px;box-shadow:0 8px 0 var(--deep);flex:none;transition:transform .2s}
 .uav img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
 .uav:active{transform:scale(.95)}
@@ -159,3 +159,10 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
 .skipUser{flex:none;align-self:center;margin:6px 0 10px;background:none;color:#fff;font-size:20px;opacity:.8;text-decoration:underline}
 .miniAv{width:42px;height:42px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:10px;border:3px solid #fff}
 .miniAv.hidden{display:none}
+
+.meBtn{margin-right:auto;display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.16);color:#fff;border-radius:999px;padding:5px 20px 5px 5px;font-size:21px;position:relative;z-index:1}
+.meAv{width:56px;height:56px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;color:#9aa4b8;overflow:hidden;border:3px solid #fff;flex:none}
+.meAv img{width:100%;height:100%;object-fit:cover}
+.hidden{display:none!important}
+.udlg{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(10,20,60,.55);display:flex;align-items:center;justify-content:center;z-index:50}
+.upanel{width:min(92vw,980px);max-height:90vh;display:flex;flex-direction:column;background:var(--bg,#2f6fdb);border-radius:34px;padding:16px 18px 10px;box-shadow:0 14px 0 rgba(0,0,0,.18)}

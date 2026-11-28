@@ -17,6 +17,7 @@
 <!-- 1. 도안 고르기 -->
 <section id="scrSelect" class="scr on">
   <header class="bar">
+    <button class="meBtn" id="meBtn" aria-label="누가 칠할까요?"><span class="meAv"><img id="meImg" alt="" class="hidden"><svg id="meIcon" viewBox="0 0 24 24" width="34" height="34"><circle cx="12" cy="8.5" r="4.2" fill="currentColor"/><path d="M3.8 21a8.2 8.2 0 0 1 16.4 0z" fill="currentColor"/></svg></span><span id="meTxt">누가 칠해요?</span></button>
     <h1>어떤 친구를 색칠할까?</h1>
     <button class="tvchip" id="chip1"><i></i><span>TV 연결하기</span></button>
     <button class="fullbtn" id="reloadBtn" aria-label="도안 새로고침"><svg viewBox="0 0 24 24" width="26" height="26"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></button>
@@ -34,16 +35,18 @@
 </section>
 
 <!-- 2. 색칠하기 -->
-<section id="scrUser" class="scr">
-  <header class="bar">
-    <button class="back" id="userBack">‹ 도안 고르기</button>
-    <h2>누가 칠할까요?</h2>
-    <button class="back" id="userEdit">편집</button>
-  </header>
-  <div class="users" id="users"></div>
-  <button class="skipUser" id="skipUser">사진 없이 칠할래요</button>
-  <input type="file" id="avFile" accept="image/*" hidden>
-</section>
+<div id="userDlg" class="udlg hidden" role="dialog" aria-label="누가 칠할까요?">
+  <div class="upanel">
+    <header class="bar">
+      <button class="back" id="userEdit">편집</button>
+      <h2>누가 칠할까요?</h2>
+      <button class="back" id="userClose">닫기</button>
+    </header>
+    <div class="users" id="users"></div>
+    <button class="skipUser" id="skipUser">사진 없이 칠할래요</button>
+    <input type="file" id="avFile" accept="image/*" hidden>
+  </div>
+</div>
 
 <section id="scrPaint" class="scr">
   <header class="bar">

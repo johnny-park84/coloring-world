@@ -27,7 +27,7 @@ TPL.forEach(addCard);
 let dragC=null,dragX=0,dragS=0,dragged=false,justDragged=false;
 [car2,car3].forEach(c=>{
  c.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;dragC=c;dragX=e.clientX;dragS=c.scrollLeft;dragged=false});
- c.onclick=e=>{if(justDragged)return;const b=e.target.closest('.tcard');if(!b)return;pickUser(TPL.find(t=>t.id===b.dataset.id))};
+ c.onclick=e=>{if(justDragged)return;const b=e.target.closest('.tcard');if(!b)return;openTpl(TPL.find(t=>t.id===b.dataset.id))};
 });
 /* 그림 친구들 / 3D 친구들 바꿔 보기 */
 function showRow(three){car2.classList.toggle('hidden',three);car3.classList.toggle('hidden',!three);
@@ -426,17 +426,22 @@ function renderUsers(){
  const a=document.createElement('button');a.className='uav add';a.id='addUser';a.setAttribute('aria-label','사진 추가');a.textContent='+';box.appendChild(a);
  $('#userEdit').style.visibility=users.length?'visible':'hidden';$('#userEdit').textContent=userEditing?'다 했어요':'편집';
 }
-function pickUser(t){pendTpl=t;userEditing=false;renderUsers();show('scrUser')}
-function startPaint(u){st.user=u||null;if(u){lastUser=u.id;try{localStorage.setItem('cw-last-user',u.id)}catch(e){}}userEditing=false;openTpl(pendTpl)}
+function showMe(){const u=st.user;$('#meImg').classList.toggle('hidden',!u);$('#meIcon').classList.toggle('hidden',!!u);if(u)$('#meImg').src=u.img;$('#meTxt').textContent=u?'바꾸기':'누가 칠해요?'}
+function openUsers(){userEditing=false;renderUsers();$('#userDlg').classList.remove('hidden')}
+function closeUsers(){userEditing=false;$('#userDlg').classList.add('hidden')}
+function startPaint(u){st.user=u||null;try{localStorage.setItem('cw-last-user',u?u.id:'')}catch(e){}lastUser=u?u.id:'';showMe();closeUsers()}
+st.user=users.find(u=>u.id===lastUser)||null;showMe();
+$('#meBtn').onclick=openUsers;
 $('#users').onclick=e=>{
  const b=e.target.closest('.uav');if(!b)return;
  if(b.classList.contains('add')){$('#avFile').value='';$('#avFile').click();return}
  const u=users.find(x=>x.id===b.dataset.id);if(!u)return;
- if(userEditing){if(e.target.closest('.del')){users=users.filter(x=>x!==u);saveUsers();if(!users.length)userEditing=false;renderUsers()}return}
+ if(userEditing){if(e.target.closest('.del')){users=users.filter(x=>x!==u);saveUsers();if(st.user===u){st.user=null;showMe()}if(!users.length)userEditing=false;renderUsers()}return}
  startPaint(u);
 };
 $('#userEdit').onclick=()=>{userEditing=!userEditing;renderUsers()};
-$('#userBack').onclick=()=>{userEditing=false;show('scrSelect')};
+$('#userClose').onclick=closeUsers;
+$('#userDlg').onclick=e=>{if(e.target.id==='userDlg')closeUsers()};
 $('#skipUser').onclick=()=>startPaint(null);
 $('#avFile').onchange=e=>{
  const f=e.target.files&&e.target.files[0];if(!f)return;
@@ -444,6 +449,6 @@ $('#avFile').onchange=e=>{
  im.onload=()=>{const S=200,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');
   const s=Math.min(im.naturalWidth,im.naturalHeight),sx=(im.naturalWidth-s)/2,sy=(im.naturalHeight-s)/2.6;
   x.drawImage(im,sx,Math.max(0,sy),s,s,0,0,S,S);URL.revokeObjectURL(url);
-  const u={id:'u'+Date.now(),img:c.toDataURL('image/jpeg',.85)};users.push(u);saveUsers();userEditing=false;renderUsers();toast('사진을 추가했어요')};
+  const u={id:'u'+Date.now(),img:c.toDataURL('image/jpeg',.85)};users.push(u);saveUsers();startPaint(u);toast('사진을 추가했어요')};
  im.onerror=()=>{URL.revokeObjectURL(url);toast('사진을 열 수 없어요')};im.src=url;
 };
