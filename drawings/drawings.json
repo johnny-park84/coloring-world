@@ -1,1 +1,4 @@
-[]
+[
+  { "file": "eevee.png", "name": "이브이", "move": "walk", "flip": true },
+  { "file": "pikachu.jpg", "name": "피카츄", "move": "walk"}
+]
