@@ -40,14 +40,12 @@ index.html, tablet.html, tv.html, test.html(시험용)
 css/      tablet.css, tv.css
 js/       compat.js  옛 TV 브라우저 보조
           link.js    태블릿↔TV 연결
-          core.js    도안·무늬·채우기·3D 모델 도안 만들기 (공용)
+          core.js    도안·무늬·채우기·그림 도안 만들기 (공용)
           tablet.js  색칠 화면
           party.js   벚꽃나무 파티장 배경 (TV)
           world.js   3D 놀이 나라 (TV)
           tv.js      TV 화면, 그림 받기, 대기 모드 막기
           music.js   TV 배경음악
-assets/   unicorn.js  유니콘(말) 모델과 도안 그림
-models/   추가 3D 모델 (.glb) + models.json
 vendor/   three.js r128, GLTFLoader, SkeletonUtils, mqtt.js (TV용으로 옛 문법 변환)
 ```
 
@@ -67,5 +65,4 @@ vendor/   three.js r128, GLTFLoader, SkeletonUtils, mqtt.js (TV용으로 옛 문
 - `vendor/` 파일은 esbuild로 `chrome53` 대상으로 변환했어요.
 
 ## 사용한 자료
-- 유니콘: Quaternius "Ultimate Animated Animal Pack"의 말 모델 (CC0) + 뿔 추가
 - 3D: three.js (MIT), mqtt.js (MIT)

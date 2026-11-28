@@ -32,10 +32,6 @@ let dragC=null,dragX=0,dragS=0,dragged=false,justDragged=false;
  c.onclick=e=>{if(justDragged)return;const b=e.target.closest('.tcard');if(!b)return;openTpl(TPL.find(t=>t.id===b.dataset.id))};
 });
 /* 그림 친구들 / 3D 친구들 바꿔 보기 */
-function showRow(three){car2.classList.toggle('hidden',three);car3.classList.toggle('hidden',!three);
- $('#seg2d').classList.toggle('on',!three);$('#seg3d').classList.toggle('on',three);
- $('#seg2d').setAttribute('aria-selected',!three);$('#seg3d').setAttribute('aria-selected',three);(three?car3:car2).scrollLeft=0}
-$('#seg2d').onclick=()=>showRow(false);$('#seg3d').onclick=()=>showRow(true);
 window.addEventListener('pointermove',e=>{if(!dragC)return;const d=e.clientX-dragX;if(Math.abs(d)>6){dragged=true;dragC.classList.add('grab')}if(dragged)dragC.scrollLeft=dragS-d});
 window.addEventListener('pointerup',()=>{if(!dragC)return;const c=dragC;dragC=null;c.classList.remove('grab');if(!dragged)return;dragged=false;justDragged=true;setTimeout(()=>{justDragged=false},0)});
 
@@ -382,10 +378,10 @@ $('#tvClear').onclick=()=>{if(link){link.send({type:'clear'});toast('친구들�
 let toastT=0;
 function toast(t){const to=$('#toast');to.textContent=t;to.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>to.classList.remove('show'),1800)}
 
-/* 유니콘 그림, models 폴더 모델 준비되면 카드 다시 그리기/추가 */
+/* 그림 도안 폴더 읽어서 카드 추가 */
 coreReady.then(()=>{
  document.querySelectorAll('.tcard').forEach(b=>{const t=TPL.find(x=>x.id===b.dataset.id);if(t&&t.raster)drawCard(b,t)});
- loadFolderDrawings(addCard).then(()=>loadFolderModels(addCard));
+ loadFolderDrawings(addCard).then(()=>{car2.scrollLeft=0});
 });
 
 /* ---------- 전체 화면 ----------

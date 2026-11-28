@@ -88,9 +88,9 @@ link = Link.connect(room, 'tv', onMsg, function () { setStat(); });
 setInterval(setStat, 5000);
 setStat();
 
-/* 3D 시작 → 유니콘 그림, models 폴더 모델 준비 → 저장된 친구들 불러오기 */
+/* 3D 세상 시작 → 그림 도안 준비 → 저장된 친구들 불러오기 */
 if (startWorld()) {
-  coreReady.then(function () { return loadFolderDrawings(); }).then(function () { return loadFolderModels(); }).then(function () {
+  coreReady.then(function () { return loadFolderDrawings(); }).then(function () {
     restoreCrew();
     worldReady = true;
     queue.splice(0).forEach(receive);
