@@ -219,8 +219,8 @@ function loop(){
   else if(c.k===2){c.a+=dt*c.sp*.55;c.pos.set(Math.cos(c.a)*c.lane,c.base+Math.abs(Math.sin(tt*12))*.04,Math.sin(c.a)*c.lane)}
   else{const gr=c.k>=3,lim=gr?(c.t&&(c.t.run||c.t.hop)?8:6.2):10,spd=c.k===4?1.15:c.t&&c.t.run?2.1:c.t&&c.t.hop?1.7:gr?1.1:2.2;c.a+=(Math.random()-.5)*dt*3;
    const d=Math.hypot(c.pos.x,c.pos.z);if(d>lim){const toC=Math.atan2(-c.pos.z,-c.pos.x);c.a=angLerp(c.a,toC,dt*2)}
-   c.pos.x+=Math.cos(c.a)*spd*c.sp*dt;c.pos.z+=Math.sin(c.a)*spd*c.sp*dt;
-   c.pos.y=c.k===4?0:c.t&&c.t.hop?c.base+Math.max(0,Math.sin(tt*4.2))*.95:c.k===3?c.base+(c.t&&c.t.run?Math.abs(Math.sin(tt*10))*.16:Math.abs(Math.sin(tt*6))*.07):2.6+Math.sin(tt*1.7)*.8}
+   const hm=c.t&&c.t.hop?(Math.sin(tt*4.2)>0?1.9:.08):1;c.pos.x+=Math.cos(c.a)*spd*c.sp*dt*hm;c.pos.z+=Math.sin(c.a)*spd*c.sp*dt*hm;
+   c.pos.y=c.k===4?0:c.t&&c.t.hop?c.base+Math.max(0,Math.sin(tt*4.2))*1.15:c.k===3?c.base+(c.t&&c.t.run?Math.abs(Math.sin(tt*10))*.16:Math.abs(Math.sin(tt*6))*.07):2.6+Math.sin(tt*1.7)*.8}
   if(c.mixer)c.mixer.update(dt);
   if(c.still)c.lift.rotation.z=Math.sin(tt*8)*.06;
   const vx=c.pos.x-c.prev.x,vz=c.pos.z-c.prev.z;
@@ -228,7 +228,7 @@ function loop(){
   c.grp.position.copy(c.pos);c.grp.rotation.y=c.head;
   if(c.k===0)c.grp.rotation.z=Math.sin(tt*.9)*.12;
   if(c.t&&c.t.hop)c.grp.rotation.z=Math.sin(tt*4.2)>0?Math.cos(tt*4.2)*.28:0;
-  const age=t-c.born,s=c.fresh&&age<1?1-Math.pow(1-age,3)*Math.cos(age*9)*.9:1;c.grp.scale.setScalar(Math.max(.01,s));
+  const age=t-c.born,s=c.fresh&&age<1?1-Math.pow(1-age,3)*Math.cos(age*9)*.9:1;c.grp.scale.setScalar(Math.max(.01,s));if(c.t&&c.t.hop){const hp=Math.sin(tt*4.2),sy=hp>0?1+.1*Math.cos(tt*4.2):1-.14*(-hp);c.grp.scale.y*=sy;c.grp.scale.x*=1+(1-sy)*.5}
   c.sh.position.x=c.pos.x;c.sh.position.z=c.pos.z;const air=c.k===0||c.k===1;c.sh.scale.setScalar((air?.4:.7)*c.w/3.6);
   const ut=c.t&&c.t.run?tt*1.7:tt;c.mats.forEach(m=>{if(m.uniforms&&m.uniforms.uT)m.uniforms.uT.value=ut;else if(m.userData.uT)m.userData.uT.value=tt});
   c.parts.forEach(p=>p.a&&p.a(p.g,tt));
