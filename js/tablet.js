@@ -403,3 +403,8 @@ function keepScreenOn() {
 keepScreenOn();
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') keepScreenOn(); });
 document.addEventListener('click', keepScreenOn);
+
+/* 도안 새로고침: 최신 파일을 다시 받아 온 뒤 페이지를 새로 연다 (TV 코드는 그대로 유지) */
+$('#reloadBtn').onclick=e=>{e.stopPropagation();toast('새 도안을 불러오는 중이에요');
+ const urls=[location.href.split('#')[0]].concat([].slice.call(document.querySelectorAll('script[src],link[rel=stylesheet]')).map(x=>x.src||x.href).filter(u=>u.indexOf(location.origin)===0));
+ Promise.all(urls.map(u=>fetch(u,{cache:'reload'}).catch(()=>0))).then(()=>location.reload())};
