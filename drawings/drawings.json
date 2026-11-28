@@ -1,1 +1,10 @@
-[]
+[
+ {
+  "file": "cat.png",
+  "name": "고양이",
+  "move": [
+   "walk",
+   "hop"
+  ]
+ }
+]
