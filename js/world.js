@@ -161,7 +161,8 @@ function addCreature(t,img,fresh,glit){
    uniforms:{uMap:{value:tex},uT:{value:0},uK:{value:k},uZ:{value:z},uShade:{value:shade},uLit:{value:lit},uLegY:{value:t.legY||470},uLegX:{value:t.legX||0},uGlit:{value:gt||R.blank},uHasG:{value:gt?1:0}}});mats.push(m);inner.add(new T.Mesh(geo,m))};
  const parts=[];
  const bones=[];
- const MD=MODE==='parts'&&!PARTS[t.id]?'inflate':MODE;
+ /* 2D 친구는 항상 얇은 종이 한 장처럼 (부풀리지 않고 움직임만) */
+ const MD='sheet';
  if(MD==='parts'&&t.id!=='car'){
   const pds=PARTS[t.id],BR=[],BP=[],BZ=[];
   for(let b=0;b<8;b++){BR.push(new T.Matrix3());BP.push(new T.Vector3());BZ.push(0)}
@@ -188,7 +189,7 @@ function addCreature(t,img,fresh,glit){
    inner.add(pg);parts.push({g:pg,a:pd.a})}
  }
  else if(MD==='inflate'){inflateGeos(T,img,w,h,k).forEach(g=>{geos.push(g);mk(g,0,1,1)})}
- else{const geo=new T.PlaneGeometry(w,h,50,38),thick=k===1?.07:.24,N=k===1?3:(HQ?12:5);geos.push(geo);
+ else{const geo=new T.PlaneGeometry(w,h,50,38),thick=.03,N=2;geos.push(geo);
   for(let i=0;i<N;i++){const f=i/(N-1),edge=i===0||i===N-1;mk(geo,(f-.5)*thick,edge?1:.62,0)}}
  if(k===1){inner.rotation.x=-Math.PI/2+1.0;wrap.rotation.y=-Math.PI/2}
  wrap.add(inner);grp.add(wrap);R.sc.add(grp);

@@ -24,13 +24,17 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
 #scrSelect .bar{position:relative;justify-content:flex-end}
 #scrSelect .bar h1{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;flex:none}
 .rows{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 0 10px}
-.rowlbl{flex:none;color:#fff;font-size:24px;padding:4px 28px 2px;opacity:.95}
-.carousel{flex:1;min-height:0;display:flex;gap:22px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;padding:8px 28px 18px;scrollbar-width:none;align-items:stretch}
+.seg{flex:none;align-self:center;display:flex;gap:6px;background:rgba(0,0,0,.18);padding:6px;border-radius:999px;margin:2px 0 6px}
+.seg button{font-size:24px;color:#fff;padding:8px 26px;border-radius:999px;background:none}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 4px 0 var(--deep)}
+.carousel.hidden{display:none}
+.barSpace{width:120px;flex:none}
+.carousel{flex:1;min-height:0;display:flex;gap:22px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;padding:8px max(28px,calc(50% - min(40vw,calc((100vh - 210px)*.6)))) 18px;scrollbar-width:none;align-items:stretch}
 .carousel::-webkit-scrollbar{display:none}
 .carousel.grab{scroll-snap-type:none;cursor:grabbing}
-.tcard{flex:none;height:100%;aspect-ratio:4/3.5;scroll-snap-align:start;background:#fff;border-radius:26px;padding:10px 10px 4px;box-shadow:0 8px 0 var(--deep);display:flex;flex-direction:column;align-items:center;transition:transform .25s}
-.tcard canvas{flex:1;min-height:0;width:100%;object-fit:contain;display:block}
-.tcard span{flex:none;font-size:24px;color:var(--ink);padding:2px 0}
+.tcard{flex:none;align-self:center;width:min(80vw,calc((100vh - 210px)*1.2));scroll-snap-align:center;background:#fff;border-radius:26px;padding:10px 10px 4px;box-shadow:0 8px 0 var(--deep);display:flex;flex-direction:column;align-items:center;transition:transform .25s}
+.tcard canvas{width:100%;height:auto;display:block}
+.tcard span{flex:none;font-size:28px;color:var(--ink);padding:2px 0}
 .tcard:active{transform:scale(.97)}
 
 /* 2. 색칠하기 */

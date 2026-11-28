@@ -24,10 +24,12 @@
     <button class="gear" id="gear" aria-label="설정"><svg viewBox="0 0 24 24" width="28" height="28"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L14.9 3h-4l-.4 2.9a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.9h4l.4-2.9a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM12.9 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></button>
   </header>
   <div class="rows">
-    <div class="rowlbl">그림 친구들</div>
+    <div class="seg" role="tablist">
+      <button class="on" id="seg2d" role="tab" aria-selected="true">그림 친구들</button>
+      <button id="seg3d" role="tab" aria-selected="false">3D 친구들</button>
+    </div>
     <div class="carousel" id="car2d"></div>
-    <div class="rowlbl">3D 친구들</div>
-    <div class="carousel" id="car3d"></div>
+    <div class="carousel hidden" id="car3d"></div>
   </div>
 </section>
 
@@ -76,7 +78,7 @@
   <header class="bar">
     <button class="back" id="toPaint">‹ 더 칠하기</button>
     <h2></h2>
-    <button class="tvchip" id="chip2"><i></i><span>TV 연결하기</span></button>
+    <span class="barSpace" aria-hidden="true"></span>
   </header>
   <div class="launch" id="launch">
     <div class="hint" id="hint"><span class="arrow">↑</span>위로 쓱 밀면 TV로 날아가요</div>
@@ -101,7 +103,7 @@
   </div>
   <div class="sect">
     <p class="lab2">TV 놀이 나라</p>
-    <div class="acts"><button id="tvMusic">음악 켜기/끄기</button><button id="tvMode">모양 바꾸기</button><button id="tvClear">친구들 집에 보내기</button></div>
+    <div class="acts"><button id="tvMusic">음악 켜기/끄기</button><button id="tvClear">친구들 집에 보내기</button></div>
   </div>
   <button class="close" id="setClose">닫기</button>
 </div></div>

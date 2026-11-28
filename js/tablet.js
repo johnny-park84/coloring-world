@@ -29,6 +29,11 @@ let dragC=null,dragX=0,dragS=0,dragged=false,justDragged=false;
  c.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;dragC=c;dragX=e.clientX;dragS=c.scrollLeft;dragged=false});
  c.onclick=e=>{if(justDragged)return;const b=e.target.closest('.tcard');if(!b)return;openTpl(TPL.find(t=>t.id===b.dataset.id))};
 });
+/* 그림 친구들 / 3D 친구들 바꿔 보기 */
+function showRow(three){car2.classList.toggle('hidden',three);car3.classList.toggle('hidden',!three);
+ $('#seg2d').classList.toggle('on',!three);$('#seg3d').classList.toggle('on',three);
+ $('#seg2d').setAttribute('aria-selected',!three);$('#seg3d').setAttribute('aria-selected',three);(three?car3:car2).scrollLeft=0}
+$('#seg2d').onclick=()=>showRow(false);$('#seg3d').onclick=()=>showRow(true);
 window.addEventListener('pointermove',e=>{if(!dragC)return;const d=e.clientX-dragX;if(Math.abs(d)>6){dragged=true;dragC.classList.add('grab')}if(dragged)dragC.scrollLeft=dragS-d});
 window.addEventListener('pointerup',()=>{if(!dragC)return;const c=dragC;dragC=null;c.classList.remove('grab');if(!dragged)return;dragged=false;justDragged=true;setTimeout(()=>{justDragged=false},0)});
 
@@ -182,7 +187,7 @@ function buildLabels(){
 function regionAt(p){
  if(!labels)buildLabels();
  const x0=Math.round(p[0]),y0=Math.round(p[1]);
- for(let r=0;r<=14;r+=2)for(let dy=-r;dy<=r;dy+=2)for(let dx=-r;dx<=r;dx+=2){const x=x0+dx,y=y0+dy;if(x<0||y<0||x>=W||y>=H)continue;const v=labels[y*W+x];if(v>0)return v}
+ for(let r=0;r<=30;r+=2)for(let dy=-r;dy<=r;dy+=2)for(let dx=-r;dx<=r;dx+=2){const x=x0+dx,y=y0+dy;if(x<0||y<0||x>=W||y>=H)continue;const v=labels[y*W+x];if(v>0)return v}
  return 0;
 }
 function regionCanvas(id){
@@ -262,8 +267,10 @@ function commit(){
 }
 function refreshGlit(){glData=glX.getImageData(0,0,W,H).data;if(glPts.length)glPts=glPts.filter(p=>{const x=p[0]|0,y=p[1]|0;return x>=0&&y>=0&&x<W&&y<H&&glData[(y*W+x)*4+3]>60})}
 let raf=0;function schedule(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;commit()})}
+let activeId=null;
 paper.addEventListener('pointerdown',e=>{
- e.preventDefault();paper.setPointerCapture(e.pointerId);
+ e.preventDefault();if(drawing&&activeId!==null&&e.pointerId!==activeId)return; /* 다른 손가락·손바닥은 무시 */
+ activeId=e.pointerId;paper.setPointerCapture(e.pointerId);
  const p=pos(e);last=p;acc=0;dist=0;
  baseX.globalCompositeOperation='copy';baseX.drawImage(cP,0,0);baseX.globalCompositeOperation='source-over';
  glBaseX.globalCompositeOperation='copy';glBaseX.drawImage(glC,0,0);glBaseX.globalCompositeOperation='source-over';
@@ -275,9 +282,9 @@ paper.addEventListener('pointerdown',e=>{
  if(st.mode==='tool'&&st.tool==='spray'){clearInterval(sprayT);sprayT=setInterval(()=>{if(drawing){sprayAt(last,14);schedule()}},40)}
  schedule();
 });
-paper.addEventListener('pointermove',e=>{if(!drawing)return;const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+paper.addEventListener('pointermove',e=>{if(!drawing||e.pointerId!==activeId)return;const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
  for(const ev of evs){const p=pos(ev);paintStep(last,p);last=p}schedule()});
-['pointerup','pointercancel'].forEach(n=>paper.addEventListener(n,()=>{if(!drawing)return;drawing=false;clearInterval(sprayT);if(raf){cancelAnimationFrame(raf);raf=0}commit();
+['pointerup','pointercancel'].forEach(n=>paper.addEventListener(n,e=>{if(!drawing||e.pointerId!==activeId)return;drawing=false;activeId=null;clearInterval(sprayT);if(raf){cancelAnimationFrame(raf);raf=0}commit();
  if(st.mode==='sticker')sticker(stX,st.sticker,last[0],last[1],STK*(STK_SIZE[st.sticker]||1),'#000');
  if(erasing()){stX.globalCompositeOperation='destination-out';stX.drawImage(clipTo(gC,clipC,clipX),0,0);stX.globalCompositeOperation='source-over'}
  if(st.mode==='tool'&&(st.tool==='glitter'||st.tool==='eraser'))refreshGlit()}));
@@ -339,7 +346,7 @@ try{room=localStorage.getItem('cw-tv-code')||'';maxFriends=+localStorage.getItem
 const tvLive=()=>Date.now()-tvSeen<20000;
 function showStat(){
  const cls='tvchip '+(link&&tvLive()?'ok':link?'wait':'none'),txt=!room?'TV 연결하기':tvLive()?'TV 연결됨 · '+room:'TV 찾는 중 · '+room;
- ['#chip1','#chip2'].forEach(s=>{const c=$(s);c.className=cls;c.querySelector('span').textContent=txt});
+ ['#chip1'].forEach(s=>{const c=$(s);c.className=cls;c.querySelector('span').textContent=txt});
  $('#codeMsg').textContent=!room?'':tvLive()?'TV와 연결됐어요.':link?'TV를 찾고 있어요. TV에서 놀이 나라 화면을 열어 주세요.':'';
 }
 function onMsg(m){if(m.role!=='tv')return;tvSeen=Date.now();showStat();if(m.type==='ack')toast('TV에 도착했어요!')}
@@ -356,7 +363,7 @@ if(room)connectTV(room);else showStat();
 /* ---------- 설정 ---------- */
 const dlg=$('#setDlg');
 function openSettings(){$('#codeIn').value=room;$('#maxVal').textContent=maxFriends;showStat();dlg.classList.remove('hidden')}
-['#gear','#chip1','#chip2'].forEach(s=>$(s).onclick=openSettings);
+['#gear','#chip1'].forEach(s=>$(s).onclick=openSettings);
 $('#setClose').onclick=()=>dlg.classList.add('hidden');
 dlg.onclick=e=>{if(e.target===dlg)dlg.classList.add('hidden')};
 $('#codeOk').onclick=()=>{const c=Link.cleanCode($('#codeIn').value);if(c.length!==5){$('#codeMsg').textContent='글자 5개를 넣어 주세요.';return}connectTV(c);$('#codeMsg').textContent='연결하는 중…'};
@@ -368,7 +375,6 @@ function showGuard(){const g=$('#guard');g.classList.toggle('on',inside);g.setAt
 $('#guard').onclick=()=>{inside=!inside;try{localStorage.setItem('cw-inside',inside?'1':'0')}catch(e){}showGuard();toast(inside?'선 밖으로 안 나가요':'자유롭게 칠해요')};
 showGuard();
 $('#tvMusic').onclick=()=>{if(link){link.send({type:'music'});toast('TV 음악을 바꿨어요')}};
-$('#tvMode').onclick=()=>{if(link){link.send({type:'mode'});toast('TV 모양을 바꿨어요')}};
 $('#tvClear').onclick=()=>{if(link){link.send({type:'clear'});toast('친구들이 집에 갔어요')}};
 
 let toastT=0;
