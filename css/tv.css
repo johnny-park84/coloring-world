@@ -1,0 +1,19 @@
+/* TV 화면 — 옛 TV 브라우저(Chromium 53)에서도 되도록 inset, gap, aspect-ratio를 쓰지 않았어요 */
+html,body{margin:0;height:100%;overflow:hidden;background:#f6a9cb;font:20px/1.4 Jua,"Apple SD Gothic Neo",sans-serif;color:#1f2937;cursor:none}
+body.ui{cursor:default}
+#gl{position:absolute;top:0;left:0;width:100%;height:100%;display:block}
+.hidden{display:none!important}
+#codeBox{position:absolute;top:28px;left:28px;background:rgba(255,255,255,.93);border-radius:28px;padding:18px 30px;box-shadow:0 8px 0 rgba(0,0,0,.12);transition:all .4s}
+#codeBox .lab{font-size:20px;color:#4b5563}
+#code{font-size:72px;letter-spacing:12px;line-height:1.1;color:#2b59c3}
+#stat{font-size:18px;color:#4b5563}
+#codeBox.small{padding:8px 18px;border-radius:18px;opacity:.75}
+#codeBox.small .lab{display:none}
+#codeBox.small #code{font-size:26px;letter-spacing:4px}
+.over{position:absolute;top:28px;right:28px;opacity:0;transition:opacity .3s}
+body.ui .over{opacity:1}
+.over button{font:inherit;font-size:20px;border:0;border-radius:18px;padding:12px 22px;margin-left:10px;background:rgba(255,255,255,.93);color:#1f2937;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.over button:focus{outline:4px solid #ffc93c}
+#toast{position:absolute;left:50%;top:14%;-webkit-transform:translateX(-50%) scale(.6);transform:translateX(-50%) scale(.6);background:#ffc93c;font-size:56px;padding:16px 44px;border-radius:36px;opacity:0;transition:all .35s;pointer-events:none;box-shadow:0 8px 0 #d99a00;white-space:nowrap}
+#toast.show{opacity:1;-webkit-transform:translateX(-50%) scale(1);transform:translateX(-50%) scale(1)}
+#msg{position:absolute;top:0;left:0;right:0;bottom:0;display:-webkit-box;display:flex;align-items:center;justify-content:center;text-align:center;font-size:30px;padding:40px}

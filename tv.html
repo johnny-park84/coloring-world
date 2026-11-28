@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>놀이 나라 · TV</title>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tv.css">
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="codeBox"><div class="lab">태블릿에 이 코드를 넣어 주세요</div><div id="code">-----</div><div id="stat">연결 준비 중</div></div>
+<div class="over">
+  <button id="mode">모양 바꾸기</button><button id="reset">친구들 집에 보내기</button><button id="newCode">새 코드</button><button id="full">전체 화면</button>
+</div>
+<div id="toast"></div>
+<div id="msg" class="hidden"></div>
+<script src="js/compat.js"></script>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/GLTFLoader.js"></script>
+<script src="vendor/SkeletonUtils.js"></script>
+<script src="vendor/mqtt.min.js"></script>
+<script src="assets/unicorn.js"></script>
+<script src="js/link.js"></script>
+<script src="js/core.js"></script>
+<script src="js/party.js"></script>
+<script src="js/world.js"></script>
+<script src="js/tv.js"></script>
+</body>
+</html>

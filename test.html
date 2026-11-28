@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>시험해 보기 · 색칠 놀이 나라</title>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+/* 시험 페이지: 한 화면에서 태블릿과 TV를 오가며 보기 (인터넷 중계 없이 이 브라우저 안에서만 연결) */
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#1d3f91;font:17px/1.3 Jua,"Apple SD Gothic Neo",sans-serif;color:#fff}
+.top{height:52px;display:flex;align-items:center;gap:8px;padding:0 12px}
+.top b{font-weight:400;font-size:20px;margin-right:auto}
+.top button{font:inherit;border:0;border-radius:14px;min-height:40px;padding:0 16px;background:rgba(255,255,255,.16);color:#fff;cursor:pointer}
+.top button.on{background:#ffc93c;color:#1f2937}
+.view{position:absolute;top:52px;left:0;right:0;bottom:0;display:flex;gap:6px;padding:0 6px 6px}
+.view iframe{border:0;border-radius:14px;background:#2b59c3;flex:1;min-width:0;height:100%}
+.view.tablet #fv,.view.tv #ft{display:none}
+</style>
+</head>
+<body>
+<div class="top">
+  <b>시험해 보기</b>
+  <button id="mTablet" class="on">태블릿 화면</button>
+  <button id="mTv">TV 화면</button>
+  <button id="mBoth">나란히</button>
+</div>
+<div class="view tablet" id="view">
+  <iframe id="ft" src="tablet.html?local=1&room=TESTS" title="태블릿 화면"></iframe>
+  <iframe id="fv" src="tv.html?local=1&room=TESTS" title="TV 화면"></iframe>
+</div>
+<script>
+{
+const view=document.getElementById('view'),btn={tablet:mTablet,tv:mTv,both:mBoth};
+function mode(m){view.className='view '+m;Object.keys(btn).forEach(k=>btn[k].classList.toggle('on',k===m))}
+mTablet.onclick=()=>mode('tablet');mTv.onclick=()=>mode('tv');mBoth.onclick=()=>mode('both');
+/* 두 화면 사이 메시지 전달 + 그림을 보내면 TV 화면으로 자동 전환 */
+const frames=[ft,fv];
+window.addEventListener('message',e=>{
+ if(!e.data||!e.data.cwRelay)return;
+ frames.forEach(f=>{if(f.contentWindow!==e.source)f.contentWindow.postMessage(e.data,'*')});
+ const m=e.data.msg;if(m&&m.type==='draw'&&view.classList.contains('tablet'))setTimeout(()=>mode('tv'),900);
+});
+}
+</script>
+</body>
+</html>
