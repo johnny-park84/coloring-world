@@ -6,5 +6,6 @@
 {"file": "별.png", "name": "별", "move": ["hop", "jump"]},
 {"file": "움직이는걸 좋아하는 하트.png", "name": "움직이는걸 좋아하는 하트", "move": ["run", "jump", "walk"]},
 {"file": "외계인.png", "name": "외계인", "move": ["walk", "hop"]},
-{"file": "유니콘.png", "name": "유니콘", "move": ["walk", "jump"], "flip": true, "legs": {"y": 830, "split": [520], "from": 250, "to": 800}}
+{"file": "유니콘.png", "name": "유니콘", "move": ["walk", "jump"], "flip": true, "legs": {"y": 830, "split": [520], "from": 250, "to": 800}},
+{"file": "로보트.png", "name": "로보트", "move": ["walk", "jump"], "legs": {"y": 850, "split": [415], "from": 220, "to": 600}}
 ]
