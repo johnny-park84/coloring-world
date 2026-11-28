@@ -168,6 +168,19 @@ function buildParty(T, sc) {
     m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true;
   });
 
+  /* 폭죽: 빛나는 점들이 둥글게 퍼졌다가 떨어지며 사라져요 */
+  const FWN = LITE ? 360 : 900, fwPos = new Float32Array(FWN * 3), fwCol = new Float32Array(FWN * 3), fw = [];
+  for (let i = 0; i < FWN; i++) { fw.push({ life: 0, max: 1, x: 0, y: -99, z: 0, vx: 0, vy: 0, vz: 0, r: 1, g: 1, b: 1 }); fwPos[i * 3 + 1] = -99; }
+  const fwG = new T.BufferGeometry();
+  fwG.setAttribute('position', new T.BufferAttribute(fwPos, 3)); fwG.setAttribute('color', new T.BufferAttribute(fwCol, 3));
+  const dot = document.createElement('canvas'); dot.width = dot.height = 64;
+  { const x = dot.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.35, 'rgba(255,255,255,.85)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = g; x.fillRect(0, 0, 64, 64); }
+  const fwM = new T.PointsMaterial({ size: .55, map: new T.CanvasTexture(dot), vertexColors: true, transparent: true, depthWrite: false, blending: T.AdditiveBlending });
+  const fwP = new T.Points(fwG, fwM); fwP.frustumCulled = false; sc.add(fwP);
+  let fi = 0, fwLive = false;
+  const FWC = [[1, .35, .5], [1, .85, .2], [.4, .9, 1], [.7, .5, 1], [.5, 1, .55], [1, .55, .2]];
   return {
     update: function (t, dt) {
       for (let i = 0; i < PN; i++) {
@@ -196,7 +209,29 @@ function buildParty(T, sc) {
         place(conf, i, c.x, c.y, c.z, s, s, s, t * c.sx, t * c.sy, 0);
       }
       if (live || this.wasLive) conf.instanceMatrix.needsUpdate = true;
+      if (fwLive) {
+        let any = false;
+        for (let i = 0; i < FWN; i++) {
+          const p = fw[i]; if (p.life <= 0) continue; any = true;
+          p.life -= dt; p.vy -= 2.2 * dt; p.vx *= .97; p.vy *= .97; p.vz *= .97;
+          p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
+          const k = Math.max(0, p.life / p.max), f = k * (.75 + .25 * Math.sin(t * 40 + i));
+          fwPos[i * 3] = p.x; fwPos[i * 3 + 1] = p.life > 0 ? p.y : -99; fwPos[i * 3 + 2] = p.z;
+          fwCol[i * 3] = p.r * f; fwCol[i * 3 + 1] = p.g * f; fwCol[i * 3 + 2] = p.b * f;
+        }
+        fwG.attributes.position.needsUpdate = true; fwG.attributes.color.needsUpdate = true; fwLive = any;
+      }
       this.wasLive = live;
+    },
+    fireworks: function (x, y, z) {
+      const c1 = FWC[(rnd() * FWC.length) | 0], c2 = FWC[(rnd() * FWC.length) | 0], n = LITE ? 60 : 110;
+      for (let k = 0; k < n; k++) {
+        const p = fw[fi]; fi = (fi + 1) % FWN;
+        const u = rnd() * 2 - 1, a = rnd() * PI * 2, s = Math.sqrt(1 - u * u), sp = 3.2 + rnd() * 1.6, c = k % 3 ? c1 : c2;
+        p.x = x; p.y = y; p.z = z; p.vx = s * Math.cos(a) * sp; p.vy = u * sp + .6; p.vz = s * Math.sin(a) * sp;
+        p.max = p.life = 1.3 + rnd() * .7; p.r = c[0]; p.g = c[1]; p.b = c[2];
+      }
+      fwLive = true;
     },
     burst: function (x, y, z) {
       for (let k = 0; k < 90; k++) {

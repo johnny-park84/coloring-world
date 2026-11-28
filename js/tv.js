@@ -50,7 +50,7 @@ function receive(m) {
       endDemo();
       addCreature(t, comp, true, glit, m.av);
       rememberCrew(t, comp, glit, m.av);
-      toast('새 친구 등장!');
+      showBanner();
       Music.chime();
       if (link) link.send({ type: 'ack', id: m.id });
     }
@@ -153,3 +153,17 @@ function keepScreenOn() {
 keepScreenOn();
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') keepScreenOn(); });
 document.addEventListener('click', keepScreenOn);
+
+/* 새 친구 등장: 리본 현수막 + 양쪽 폭죽 */
+var bannerT = 0;
+function showBanner() {
+  const b = $('#banner'); b.classList.add('show');
+  clearTimeout(bannerT); bannerT = setTimeout(function () { b.classList.remove('show'); }, 3600);
+  if (!R || !R.env || !R.env.fireworks) return;
+  [0, 450, 900, 1400].forEach(function (d, i) {
+    setTimeout(function () {
+      R.env.fireworks(-7.5 - Math.random() * 2, 6 + Math.random() * 2, -1 + Math.random() * 3);
+      R.env.fireworks(7.5 + Math.random() * 2, 6 + Math.random() * 2, -1 + Math.random() * 3);
+    }, d);
+  });
+}

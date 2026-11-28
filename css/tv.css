@@ -20,3 +20,11 @@ body.ui .over{opacity:1}
 #gl{z-index:0}
 #codeBox:after{content:'눌러서 접기';display:block;font-size:14px;color:#9ca3af;margin-top:4px}
 #codeBox.small:after{content:none}
+
+/* 새 친구 등장 현수막 */
+#banner{position:absolute;left:50%;top:6%;width:820px;margin-left:-410px;opacity:0;pointer-events:none;z-index:3;-webkit-transform:translateY(-60px) scale(.5) rotate(-6deg);transform:translateY(-60px) scale(.5) rotate(-6deg);-webkit-transition:opacity .35s,-webkit-transform .5s cubic-bezier(.3,1.6,.5,1);transition:opacity .35s,transform .5s cubic-bezier(.3,1.6,.5,1)}
+#banner.show{opacity:1;-webkit-transform:none;transform:none}
+#banner.show svg{-webkit-animation:sway 1.6s ease-in-out infinite alternate;animation:sway 1.6s ease-in-out infinite alternate}
+#banner svg{display:block;width:100%;height:auto;-webkit-filter:drop-shadow(0 8px 0 rgba(0,0,0,.12));filter:drop-shadow(0 8px 0 rgba(0,0,0,.12))}
+@-webkit-keyframes sway{from{-webkit-transform:rotate(-2deg)}to{-webkit-transform:rotate(2deg)}}
+@keyframes sway{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}

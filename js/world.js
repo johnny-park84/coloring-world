@@ -205,8 +205,8 @@ function addCreature(t,img,fresh,glit,av){
 }
 function removeC(c){R.sc.remove(c.grp);R.sc.remove(c.sh);if(c.avS){R.sc.remove(c.avS);c.avS.material.map.dispose();c.avS.material.dispose()}c.geos.forEach(g=>g.dispose());c.texs.forEach(x=>x.dispose());c.mats.forEach(m=>m.dispose())}
 
-function pickTarget(c){const air=c.k===0||c.k===1,R=c.k===2?7.5:air?8.5:7;
- let x,z,k=0;do{const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*R;x=Math.cos(a)*r;z=Math.sin(a)*r*.75+1;k++}
+function pickTarget(c){const air=c.k===0||c.k===1,R=c.k===2?11:air?12:10.5;
+ let x,z,k=0;do{const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*R;x=Math.cos(a)*r;z=Math.max(-9,Math.min(8,Math.sin(a)*r*.8));k++}
  while(k<8&&Math.hypot(x-c.pos.x,z-c.pos.z)<R*.6);
  c.tx=x;c.tz=z;c.rest=0;if(air)c.ty=c.k===0?2.8+Math.random()*3.6:2+Math.random()*2.2}
 function angLerp(a,b,t){let d=((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;return a+d*t}
@@ -222,6 +222,13 @@ function loop(){
  for(const c of crew){
   const tt=t+c.off;c.prev.copy(c.pos);
   /* 아무 곳이나 목표를 정해 가다가, 도착하면 (가끔 쉬었다가) 새 목표로, 빙빙 돌지 않게 */
+  /* 새 친구 등장: 크게 오른쪽에서 가운데로 와서 잠깐 인사, 그다음 작아지며 뒤쪽 친구들에게 합류 */
+  let entHold=false;
+  if(c.ent){const e=c.ent,el=t-e.t0,air0=c.k===0||c.k===1;
+   if(el<4){entHold=true;const q=el<2.4?1-Math.pow(1-el/2.4,2):1;c.pos.x=11.5*(1-q);c.pos.z=6.4;
+    c.pos.y=air0?3.2+Math.sin(t*1.7)*.3:(c.k===4?0:c.base)+(el<2.4?Math.abs(Math.sin(t*7))*.14:0);c.a=Math.PI;c.rest=0;c.big=1.75}
+   else{if(!e.go){e.go=1;c.tx=(Math.random()-.5)*14;c.tz=-2-Math.random()*5;c.ty=air0?2.8+Math.random()*3:0;c.cy=c.pos.y;c.rest=0}
+    c.big=1+.75*Math.max(0,1-(el-4)/1.8);if(el>5.8){c.big=1;c.ent=null}}}
   /* 움직임 섞기: 목록이 있으면 몇 초마다 바꾸고, 땅 친구는 가끔 점프 */
   if(c.mv===undefined){const ms=(c.t&&c.t.moves&&c.t.moves.length)?c.t.moves:[c.t&&c.t.hop?'hop':c.t&&c.t.run?'run':'walk'];
    c.moves=ms.filter(m=>m!=='jump');if(!c.moves.length)c.moves=['walk'];c.mi=0;c.mv=c.moves[0];c.mvT=4+Math.random()*4;
@@ -229,7 +236,7 @@ function loop(){
   if(c.moves.length>1&&(c.mvT-=dt)<=0){c.mi=(c.mi+1)%c.moves.length;c.mv=c.moves[c.mi];c.mvT=4+Math.random()*4}
   c.hopNow=c.mv==='hop';c.runNow=c.mv==='run';
   if(c.jumpy&&!c.hopNow&&c.jt<=0&&!(c.rest>0)&&Math.random()<dt*c.jumpRate)c.jt=.75;
-  {const air=c.k===0||c.k===1,hop=c.hopNow,run=c.runNow;
+  if(!entHold){const air=c.k===0||c.k===1,hop=c.hopNow,run=c.runNow;
    if(c.tx===undefined){if(c.k===0)c.pos.set(c.fx,c.fy,c.fz);else if(c.k===2)c.pos.set(c.lane*.7,c.base,0);c.cy=air?c.pos.y||4:0;pickTarget(c)}
    const spd=(c.k===4?1.15:run?2.1:hop?1.7:c.k===2?2.6:c.k===3?1.1:c.k===0?1.6:2.0)*c.sp;
    const dx=c.tx-c.pos.x,dz=c.tz-c.pos.z,d=Math.hypot(dx,dz);
@@ -249,12 +256,12 @@ function loop(){
   const vx=c.pos.x-c.prev.x,vz=c.pos.z-c.prev.z;
   if(vx*vx+vz*vz>1e-7)c.head=angLerp(c.head,Math.atan2(-vz,vx),Math.min(1,dt*5));
   c.grp.position.copy(c.pos);c.grp.rotation.y=c.head;
-  if(c.avS){if(c.topY===undefined&&t-c.born>1.3){const b=new R.T.Box3().setFromObject(c.grp);c.topY=isFinite(b.max.y)?b.max.y-c.grp.position.y:2;c.avS.visible=true}
-   if(c.topY!==undefined)c.avS.position.set(c.pos.x,c.pos.y+c.topY+.55+Math.sin(t*2+(c.off||0))*.06,c.pos.z)}
+  if(c.avS){if(c.topY===undefined&&t-c.born>1.3){const b=new R.T.Box3().setFromObject(c.grp);c.topY=isFinite(b.max.y)?(b.max.y-c.grp.position.y)/(c.grp.scale.y||1):2;c.avS.visible=true}
+   if(c.topY!==undefined){const bg=c.big||1;c.avS.position.set(c.pos.x,c.pos.y+(c.topY+.55)*bg+Math.sin(t*2+(c.off||0))*.06,c.pos.z);c.avS.scale.set(.95*Math.min(bg,1.4),.95*Math.min(bg,1.4),1)}}
   if(c.k===0)c.grp.rotation.z=Math.sin(tt*.9)*.12;
   if(c.hopNow)c.grp.rotation.z=c.rest>0?0:Math.sin(tt*4.2)>0?Math.cos(tt*4.2)*.28:0;
   else if(c.k===3||c.k===4)c.grp.rotation.z=c.jt>0?Math.cos(Math.PI*(1-c.jt/.75))*.22:0;
-  const age=t-c.born,s=c.fresh&&age<1?1-Math.pow(1-age,3)*Math.cos(age*9)*.9:1;c.grp.scale.setScalar(Math.max(.01,s));if(c.hopNow&&!(c.rest>0)){const hp=Math.sin(tt*4.2),sy=hp>0?1+.1*Math.cos(tt*4.2):1-.14*(-hp);c.grp.scale.y*=sy;c.grp.scale.x*=1+(1-sy)*.5}
+  const age=t-c.born,s=c.fresh&&age<1?1-Math.pow(1-age,3)*Math.cos(age*9)*.9:1;c.grp.scale.setScalar(Math.max(.01,s)*(c.big||1));if(c.hopNow&&!(c.rest>0)){const hp=Math.sin(tt*4.2),sy=hp>0?1+.1*Math.cos(tt*4.2):1-.14*(-hp);c.grp.scale.y*=sy;c.grp.scale.x*=1+(1-sy)*.5}
   c.sh.position.x=c.pos.x;c.sh.position.z=c.pos.z;const air=c.k===0||c.k===1;c.sh.scale.setScalar((air?.4:.7)*c.w/3.6);
   const ut=c.runNow?tt*1.7:tt;c.mats.forEach(m=>{if(m.uniforms&&m.uniforms.uT)m.uniforms.uT.value=ut;else if(m.userData.uT)m.userData.uT.value=tt});
   c.parts.forEach(p=>p.a&&p.a(p.g,tt));
@@ -293,10 +300,9 @@ function startWorld(){if(!initWorld())return false;if(!running){running=true;las
 
 /* 새로 온 친구는 화면 앞쪽 가운데에서 등장 */
 function front(c){
- if(R&&R.env)R.env.burst(0,1.2,4.5);
- if(c.k===2){c.a=Math.PI/2;return}
- if(c.k===0){c.fx=0;c.fz=3;return}
- c.pos.set((Math.random()-.5)*2,c.pos.y,4.5);c.a=-Math.PI/2+(Math.random()-.5);
+ c.ent={t0:R?R.clock.getElapsedTime():0};c.big=1.75;c.tx=0;c.tz=6.4;c.cy=3.2;
+ c.pos.set(11.5,c.k===0||c.k===1?3.2:c.pos.y,6.4);c.a=Math.PI;
+ if(R&&R.env)setTimeout(()=>R.env.burst(0,1.2,6),2300);
 }
 
 /* 머리 위에 칠한 사람의 동그란 사진 */
