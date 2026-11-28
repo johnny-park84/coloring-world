@@ -126,8 +126,8 @@ function pickClip(anims){
  if(!anims||!anims.length)return null;
  return anims.find(a=>/walk/i.test(a.name))||anims.find(a=>/run|move|fly|swim|hop|jump|dance/i.test(a.name))||anims.find(a=>!/idle|death|die|t-?pose/i.test(a.name))||anims[0];
 }
-function addModel(t,img,fresh,glit){
- if(!t.model){pending.push([t,img,fresh,glit]);return}
+function addModel(t,img,fresh,glit,av){
+ if(!t.model){pending.push([t,img,fresh,glit,av]);return}
  const gt=glitTex(glit);
  const T=R.T,M=t.model,root=THREE.SkeletonUtils.clone(M.gltf.scene);root.updateMatrixWorld(true);
  const tex=new T.CanvasTexture(bleed(img));tex.minFilter=T.LinearFilter;tex.generateMipmaps=false;
@@ -149,11 +149,11 @@ function addModel(t,img,fresh,glit){
  const sh=new T.Mesh(R.shadowG,R.shadowM);sh.rotation.x=-Math.PI/2;sh.position.y=.04;R.sc.add(sh);
  const c={k:4,grp,sh,mats,base:0,w:4,off:Math.random()*100,born:R.clock.getElapsedTime(),a:Math.random()*Math.PI*2,head:0,
   pos:new T.Vector3((Math.random()-.5)*6,0,(Math.random()-.5)*5+2),prev:new T.Vector3(),sp:.9+Math.random()*.2,fresh,geos,texs:gt?[tex,gt]:[tex],t,img,glit,parts:[],bones:[],mixer,lift,still:!clip};
- if(fresh)front(c);crew.push(c);while(crew.length>MAXC)removeC(crew.shift());
+ c.av=av;attachAv(c,av);if(fresh)front(c);crew.push(c);while(crew.length>MAXC)removeC(crew.shift());
 }
 
-function addCreature(t,img,fresh,glit){
- if(!t)return;if(t.kind===4)return addModel(t,img,fresh,glit);const gt=glitTex(glit);const T=R.T,k=t.kind,w=t.w,h=w*.75;
+function addCreature(t,img,fresh,glit,av){
+ if(!t)return;if(t.kind===4)return addModel(t,img,fresh,glit,av);const gt=glitTex(glit);const T=R.T,k=t.kind,w=t.w,h=w*.75;
  const tex=new T.Texture(img);tex.needsUpdate=true;tex.minFilter=T.LinearFilter;tex.generateMipmaps=false;
  const mats=[],geos=[],texs=[tex];
  const inner=new T.Group(),wrap=new T.Group(),grp=new T.Group();
@@ -200,10 +200,10 @@ function addCreature(t,img,fresh,glit){
   fx:(Math.random()-.5)*6,fz:(Math.random()-.5)*4,fy:3.5+Math.random()*3,A:6+Math.random()*4,B:3+Math.random()*3,
   fresh,geos,texs:gt?texs.concat([gt]):texs,t,img,glit,parts,bones};
  if(k===3||k===1){c.pos.set((Math.random()-.5)*6,0,(Math.random()-.5)*5+2)}
- if(fresh)front(c);crew.push(c);
+ c.av=av;attachAv(c,av);if(fresh)front(c);crew.push(c);
  while(crew.length>MAXC)removeC(crew.shift());
 }
-function removeC(c){R.sc.remove(c.grp);R.sc.remove(c.sh);c.geos.forEach(g=>g.dispose());c.texs.forEach(x=>x.dispose());c.mats.forEach(m=>m.dispose())}
+function removeC(c){R.sc.remove(c.grp);R.sc.remove(c.sh);if(c.avS){R.sc.remove(c.avS);c.avS.material.map.dispose();c.avS.material.dispose()}c.geos.forEach(g=>g.dispose());c.texs.forEach(x=>x.dispose());c.mats.forEach(m=>m.dispose())}
 
 function pickTarget(c){const air=c.k===0||c.k===1,R=c.k===2?7.5:air?8.5:7;
  let x,z,k=0;do{const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*R;x=Math.cos(a)*r;z=Math.sin(a)*r*.75+1;k++}
@@ -221,7 +221,7 @@ function loop(){
  R.env.update(t,dt);
  for(const c of crew){
   const tt=t+c.off;c.prev.copy(c.pos);
-  /* 아무 곳이나 목표를 정해 가다가, 도착하면 (가끔 쉬었다가) 새 목표로 — 빙빙 돌지 않게 */
+  /* 아무 곳이나 목표를 정해 가다가, 도착하면 (가끔 쉬었다가) 새 목표로, 빙빙 돌지 않게 */
   /* 움직임 섞기: 목록이 있으면 몇 초마다 바꾸고, 땅 친구는 가끔 점프 */
   if(c.mv===undefined){const ms=(c.t&&c.t.moves&&c.t.moves.length)?c.t.moves:[c.t&&c.t.hop?'hop':c.t&&c.t.run?'run':'walk'];
    c.moves=ms.filter(m=>m!=='jump');if(!c.moves.length)c.moves=['walk'];c.mi=0;c.mv=c.moves[0];c.mvT=4+Math.random()*4;
@@ -249,6 +249,8 @@ function loop(){
   const vx=c.pos.x-c.prev.x,vz=c.pos.z-c.prev.z;
   if(vx*vx+vz*vz>1e-7)c.head=angLerp(c.head,Math.atan2(-vz,vx),Math.min(1,dt*5));
   c.grp.position.copy(c.pos);c.grp.rotation.y=c.head;
+  if(c.avS){if(c.topY===undefined&&t-c.born>1.3){const b=new R.T.Box3().setFromObject(c.grp);c.topY=isFinite(b.max.y)?b.max.y-c.grp.position.y:2;c.avS.visible=true}
+   if(c.topY!==undefined)c.avS.position.set(c.pos.x,c.pos.y+c.topY+.55+Math.sin(t*2+(c.off||0))*.06,c.pos.z)}
   if(c.k===0)c.grp.rotation.z=Math.sin(tt*.9)*.12;
   if(c.hopNow)c.grp.rotation.z=c.rest>0?0:Math.sin(tt*4.2)>0?Math.cos(tt*4.2)*.28:0;
   else if(c.k===3||c.k===4)c.grp.rotation.z=c.jt>0?Math.cos(Math.PI*(1-c.jt/.75))*.22:0;
@@ -265,18 +267,18 @@ function loop(){
 function restoreCrew(){
  if(!saved.length){demo=true;TPL.forEach(t=>{if(!t.custom)addCreature(t,sampleCanvas(t),false)});return}
  saved.forEach(s=>{const t=TPL.find(x=>x.id===s.t);if(!t)return;const im=new Image();
-  im.onload=()=>{if(!s.glit){addCreature(t,im,false);return}const gi=new Image();gi.onload=()=>addCreature(t,im,false,toCanvas(gi));gi.onerror=()=>addCreature(t,im,false);gi.src=s.glit};im.src=s.img});
+  im.onload=()=>{if(!s.glit){addCreature(t,im,false,null,s.av);return}const gi=new Image();gi.onload=()=>addCreature(t,im,false,toCanvas(gi),s.av);gi.onerror=()=>addCreature(t,im,false,null,s.av);gi.src=s.glit};im.src=s.img});
 }
 function toCanvas(im){const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(im,0,0,W,H);return c}
-function rememberCrew(t,comp,glit){
+function rememberCrew(t,comp,glit,av){
  const s=document.createElement('canvas');s.width=600;s.height=450;s.getContext('2d').drawImage(comp,0,0,600,450);
  const e={t:t.id,img:s.toDataURL('image/png')};
  if(glit){const g=document.createElement('canvas');g.width=400;g.height=300;g.getContext('2d').drawImage(glit,0,0,400,300);e.glit=g.toDataURL('image/jpeg',.8)}
- saved.push(e);saved=saved.slice(-MAXC);persist();
+ if(av)e.av=av;saved.push(e);saved=saved.slice(-MAXC);persist();
 }
 function cycleMode(){
  const ks=Object.keys(MODES);MODE=ks[(ks.indexOf(MODE)+1)%ks.length];
- const list=crew.splice(0);list.forEach(c=>{removeC(c);addCreature(c.t,c.img,true,c.glit)});
+ const list=crew.splice(0);list.forEach(c=>{removeC(c);addCreature(c.t,c.img,true,c.glit,c.av)});
  return MODES[MODE];
 }
 function clearCrew(){pending.splice(0);crew.splice(0).forEach(removeC);saved=[];persist();demo=false}
@@ -295,4 +297,16 @@ function front(c){
  if(c.k===2){c.a=Math.PI/2;return}
  if(c.k===0){c.fx=0;c.fz=3;return}
  c.pos.set((Math.random()-.5)*2,c.pos.y,4.5);c.a=-Math.PI/2+(Math.random()-.5);
+}
+
+/* 머리 위에 칠한 사람의 동그란 사진 */
+function attachAv(c,av){
+ if(!av||!R)return;const T=R.T,cv=document.createElement('canvas');cv.width=cv.height=128;
+ const sp=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(cv),transparent:true,depthWrite:false}));
+ sp.scale.set(.95,.95,1);sp.visible=false;sp.renderOrder=5;R.sc.add(sp);c.avS=sp;
+ const im=new Image();im.onload=()=>{const x=cv.getContext('2d');
+  x.fillStyle='rgba(0,0,0,.18)';x.beginPath();x.arc(64,67,60,0,7);x.fill();
+  x.fillStyle='#fff';x.beginPath();x.arc(64,63,60,0,7);x.fill();
+  x.save();x.beginPath();x.arc(64,63,53,0,7);x.clip();x.drawImage(im,11,10,106,106);x.restore();
+  sp.material.map.needsUpdate=true};im.src=av;
 }

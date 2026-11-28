@@ -34,10 +34,21 @@
 </section>
 
 <!-- 2. 색칠하기 -->
+<section id="scrUser" class="scr">
+  <header class="bar">
+    <button class="back" id="userBack">‹ 도안 고르기</button>
+    <h2>누가 칠할까요?</h2>
+    <button class="back" id="userEdit">편집</button>
+  </header>
+  <div class="users" id="users"></div>
+  <button class="skipUser" id="skipUser">사진 없이 칠할래요</button>
+  <input type="file" id="avFile" accept="image/*" hidden>
+</section>
+
 <section id="scrPaint" class="scr">
   <header class="bar">
     <button class="back" id="toSelect">‹ 도안 고르기</button>
-    <h2 id="tplName"></h2>
+    <h2><img id="paintAv" class="miniAv hidden" alt=""><span id="tplName"></span></h2>
     <button class="guard on" id="guard" aria-pressed="true">
       <svg viewBox="0 0 40 32" width="40" height="32"><g fill="currentColor"><path d="M4 10l3-5 3 5v18H4z"/><path d="M15 10l3-5 3 5v18h-6z"/><path d="M26 10l3-5 3 5v18h-6z"/><rect x="2" y="13" width="34" height="4" rx="2"/><rect x="2" y="21" width="34" height="4" rx="2"/></g></svg>
       <span><b>선 지키기</b><small id="guardTxt">켜짐</small></span>

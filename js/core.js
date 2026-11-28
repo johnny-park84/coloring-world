@@ -252,7 +252,7 @@ function buildTemplate(g,name,opt){
 const UNI_T=TPL.find(t=>t.raster);
 const coreReady=UNI_T?Promise.all(Object.keys(UNI_T.img).map(k=>{const i=UNI_T.img[k];return i.complete?1:new Promise(r=>{i.onload=r;i.onerror=r})})):Promise.resolve();
 
-/* models 폴더의 3D 모델 (models/models.json 목록) — 태블릿과 TV가 똑같이 읽어요 */
+/* models 폴더의 3D 모델 (models/models.json 목록), 태블릿과 TV가 똑같이 읽어요 */
 function loadFolderModels(onEach){
  if(!window.fetch||!window.THREE||!THREE.GLTFLoader)return Promise.resolve([]);
  return fetch('models/models.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).catch(()=>[]).then(list=>{

@@ -48,8 +48,8 @@ function receive(m) {
     }
     function done(glit) {
       endDemo();
-      addCreature(t, comp, true, glit);
-      rememberCrew(t, comp, glit);
+      addCreature(t, comp, true, glit, m.av);
+      rememberCrew(t, comp, glit, m.av);
       toast('새 친구 등장!');
       Music.chime();
       if (link) link.send({ type: 'ack', id: m.id });

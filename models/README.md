@@ -15,4 +15,4 @@
 - 태블릿과 TV가 같은 폴더를 읽기 때문에, 여기 넣은 모델은 두 화면 모두에서 쓸 수 있어요.
 
 ## 들어 있는 모델
-- `Fox.glb` — Khronos glTF Sample Assets의 Fox. 모델: PixelMannen (CC0), 뼈대·동작: tomkranis (CC BY 4.0), glTF 변환: @AsoboStudio, @scurest
+- `Fox.glb`: Khronos glTF Sample Assets의 Fox. 모델: PixelMannen (CC0), 뼈대·동작: tomkranis (CC BY 4.0), glTF 변환: @AsoboStudio, @scurest

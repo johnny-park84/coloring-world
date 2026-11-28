@@ -1,4 +1,4 @@
-/* TV 화면 — 옛 TV 브라우저(Chromium 53)에서도 되도록 inset, gap, aspect-ratio를 쓰지 않았어요 */
+/* TV 화면: 옛 TV 브라우저(Chromium 53)에서도 되도록 inset, gap, aspect-ratio를 쓰지 않았어요 */
 html,body{margin:0;height:100%;overflow:hidden;background:#f6a9cb;font:20px/1.4 Jua,"Apple SD Gothic Neo",sans-serif;color:#1f2937;cursor:none}
 body.ui{cursor:default}
 #gl{position:absolute;top:0;left:0;width:100%;height:100%;display:block}

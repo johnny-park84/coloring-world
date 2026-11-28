@@ -27,7 +27,7 @@ TPL.forEach(addCard);
 let dragC=null,dragX=0,dragS=0,dragged=false,justDragged=false;
 [car2,car3].forEach(c=>{
  c.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;dragC=c;dragX=e.clientX;dragS=c.scrollLeft;dragged=false});
- c.onclick=e=>{if(justDragged)return;const b=e.target.closest('.tcard');if(!b)return;openTpl(TPL.find(t=>t.id===b.dataset.id))};
+ c.onclick=e=>{if(justDragged)return;const b=e.target.closest('.tcard');if(!b)return;pickUser(TPL.find(t=>t.id===b.dataset.id))};
 });
 /* 그림 친구들 / 3D 친구들 바꿔 보기 */
 function showRow(three){car2.classList.toggle('hidden',three);car3.classList.toggle('hidden',!three);
@@ -38,7 +38,7 @@ window.addEventListener('pointermove',e=>{if(!dragC)return;const d=e.clientX-dra
 window.addEventListener('pointerup',()=>{if(!dragC)return;const c=dragC;dragC=null;c.classList.remove('grab');if(!dragged)return;dragged=false;justDragged=true;setTimeout(()=>{justDragged=false},0)});
 
 function openTpl(t){
- if(!t)return;st.tpl=t;$('#tplName').textContent=t.name;
+ if(!t)return;st.tpl=t;$('#tplName').textContent=t.name;{const pa=$('#paintAv');if(st.user){pa.src=st.user.img;pa.classList.remove('hidden')}else pa.classList.add('hidden')}
  lctx.clearRect(0,0,W,H);drawLines(lctx,t,7);labels=null;clearRegions();
  pctx.clearRect(0,0,W,H);glX.clearRect(0,0,W,H);stX.clearRect(0,0,W,H);glPts=[];
  const w=work[t.id];if(w){pctx.putImageData(w.p,0,0);glX.putImageData(w.g,0,0);stX.putImageData(w.s,0,0);glPts=w.pts.slice()}
@@ -67,7 +67,7 @@ $('#colors').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.colo
  document.querySelectorAll('.sw').forEach(x=>x.classList.toggle('on',x===b));
  document.documentElement.style.setProperty('--cur',isRB()?'url(#rbg)':st.color==='#ffffff'?'#e5e7eb':st.color);drawStampButtons()};
 
-/* 도구 / 무늬 도장 / 스티커 고르기 — 셋 중 하나만 골라져요 */
+/* 도구 / 무늬 도장 / 스티커 고르기, 셋 중 하나만 골라져요 */
 const PATS=[['stripe','줄무늬붓'],['dots','물방울붓'],['check','체크붓'],['zigzag','지그재그붓']];let patI=0;
 function choose(kind,val){
  st.mode=kind;st.tool=kind==='tool'?val:st.tool;st.stamp=kind==='stamp'?val:null;st.sticker=kind==='sticker'?val:null;
@@ -82,7 +82,7 @@ $('#tools').onclick=e=>{const b=e.target.closest('.tool');if(!b)return;
 /* 무늬 도장: 무늬 하나 = 모양 하나, 고른 색으로 찍혀요 */
 $('#stamps').innerHTML=STAMPS.map(([k,n])=>`<button class="stamp" data-s="${k}" aria-label="${n}"><canvas width="96" height="96"></canvas></button>`).join('');
 $('#stamps').onclick=e=>{const b=e.target.closest('.stamp');if(b)choose('stamp',b.dataset.s)};
-/* 스티커: 어디에나 어울리는 장식 — 끌어서 원하는 곳에 놓아요 */
+/* 스티커: 어디에나 어울리는 장식, 끌어서 원하는 곳에 놓아요 */
 const STICKERS=[['crown','왕관'],['hat','꼬깔모자'],['tophat','실크햇'],['bow','리본'],['icecream','아이스크림'],['wand','마법봉'],['balloon','풍선'],['gift','선물상자'],['umbrella','우산'],['wingL','왼쪽 날개'],['wingR','오른쪽 날개'],['cloudbow','구름 무지개']];
 /* 스티커마다 붙는 크기 */
 const STK_SIZE={wingL:1.7,wingR:1.7,cloudbow:1.6,umbrella:1.25};
@@ -331,7 +331,7 @@ function launch(){
  if(!link){fly.className='spring';fly.style.transform='';openSettings();return}
  sending=true;
  const c=mk();c.width=640;c.height=480;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,640,480);x.drawImage(cP,0,0,640,480);
- const msg={type:'draw',id:Date.now(),tpl:st.tpl.id,img:c.toDataURL('image/jpeg',.82)};
+ const msg={type:'draw',id:Date.now(),tpl:st.tpl.id,img:c.toDataURL('image/jpeg',.82)};if(st.user)msg.av=st.user.img;
  if(glPts.length){const g=mk();g.width=500;g.height=375;const gx=g.getContext('2d');gx.fillStyle='#000';gx.fillRect(0,0,500,375);gx.drawImage(glC,0,0,500,375);msg.glit=g.toDataURL('image/jpeg',.8)}
  if(hasSticker()){const g=mk();g.width=320;g.height=240;const gx=g.getContext('2d');gx.fillStyle='#000';gx.fillRect(0,0,320,240);const wm=mk(),wx=wm.getContext('2d');wx.fillStyle='#fff';wx.fillRect(0,0,W,H);wx.globalCompositeOperation='destination-in';wx.drawImage(stC,0,0);gx.drawImage(wm,0,0,320,240);msg.stk=g.toDataURL('image/png')}
  link.send(msg);
@@ -414,3 +414,36 @@ document.addEventListener('click', keepScreenOn);
 $('#reloadBtn').onclick=e=>{e.stopPropagation();toast('새 도안을 불러오는 중이에요');
  const urls=[location.href.split('#')[0]].concat([].slice.call(document.querySelectorAll('script[src],link[rel=stylesheet]')).map(x=>x.src||x.href).filter(u=>u.indexOf(location.origin)===0));
  Promise.all(urls.map(u=>fetch(u,{cache:'reload'}).catch(()=>0))).then(()=>location.reload())};
+
+/* ---------- 누가 칠할까요? 사용자(동그란 사진)는 이 태블릿에만 저장돼요 ---------- */
+let users=[],lastUser='',pendTpl=null,userEditing=false;
+try{users=JSON.parse(localStorage.getItem('cw-users')||'[]');lastUser=localStorage.getItem('cw-last-user')||''}catch(e){users=[]}
+function saveUsers(){try{localStorage.setItem('cw-users',JSON.stringify(users))}catch(e){toast('저장 공간이 부족해요')}}
+function renderUsers(){
+ const box=$('#users');box.classList.toggle('editing',userEditing);box.innerHTML='';
+ users.forEach(u=>{const b=document.createElement('button');b.className='uav'+(u.id===lastUser?' last':'');b.dataset.id=u.id;
+  b.innerHTML='<img alt="사용자 사진"><span class="del" aria-label="지우기">✕</span>';b.querySelector('img').src=u.img;box.appendChild(b)});
+ const a=document.createElement('button');a.className='uav add';a.id='addUser';a.setAttribute('aria-label','사진 추가');a.textContent='+';box.appendChild(a);
+ $('#userEdit').style.visibility=users.length?'visible':'hidden';$('#userEdit').textContent=userEditing?'다 했어요':'편집';
+}
+function pickUser(t){pendTpl=t;userEditing=false;renderUsers();show('scrUser')}
+function startPaint(u){st.user=u||null;if(u){lastUser=u.id;try{localStorage.setItem('cw-last-user',u.id)}catch(e){}}userEditing=false;openTpl(pendTpl)}
+$('#users').onclick=e=>{
+ const b=e.target.closest('.uav');if(!b)return;
+ if(b.classList.contains('add')){$('#avFile').value='';$('#avFile').click();return}
+ const u=users.find(x=>x.id===b.dataset.id);if(!u)return;
+ if(userEditing){if(e.target.closest('.del')){users=users.filter(x=>x!==u);saveUsers();if(!users.length)userEditing=false;renderUsers()}return}
+ startPaint(u);
+};
+$('#userEdit').onclick=()=>{userEditing=!userEditing;renderUsers()};
+$('#userBack').onclick=()=>{userEditing=false;show('scrSelect')};
+$('#skipUser').onclick=()=>startPaint(null);
+$('#avFile').onchange=e=>{
+ const f=e.target.files&&e.target.files[0];if(!f)return;
+ const url=URL.createObjectURL(f),im=new Image();
+ im.onload=()=>{const S=200,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');
+  const s=Math.min(im.naturalWidth,im.naturalHeight),sx=(im.naturalWidth-s)/2,sy=(im.naturalHeight-s)/2.6;
+  x.drawImage(im,sx,Math.max(0,sy),s,s,0,0,S,S);URL.revokeObjectURL(url);
+  const u={id:'u'+Date.now(),img:c.toDataURL('image/jpeg',.85)};users.push(u);saveUsers();userEditing=false;renderUsers();toast('사진을 추가했어요')};
+ im.onerror=()=>{URL.revokeObjectURL(url);toast('사진을 열 수 없어요')};im.src=url;
+};
