@@ -154,16 +154,63 @@ keepScreenOn();
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') keepScreenOn(); });
 document.addEventListener('click', keepScreenOn);
 
-/* 새 친구 등장: 리본 현수막 + 양쪽 폭죽 */
-var bannerT = 0;
+/* 새 친구 등장: 흰 리본 현수막 + 양쪽 꼬깔 폭죽 (줄을 당겼다가 펑!) */
+var bannerT = 0, popBusy = false;
 function showBanner() {
   const b = $('#banner'); b.classList.add('show');
   clearTimeout(bannerT); bannerT = setTimeout(function () { b.classList.remove('show'); }, 3600);
-  if (!R || !R.env || !R.env.fireworks) return;
-  [0, 450, 900, 1400].forEach(function (d, i) {
-    setTimeout(function () {
-      R.env.fireworks(-7.5 - Math.random() * 2, 6 + Math.random() * 2, -1 + Math.random() * 3);
-      R.env.fireworks(7.5 + Math.random() * 2, 6 + Math.random() * 2, -1 + Math.random() * 3);
-    }, d);
+  popPoppers();
+}
+function popPoppers() {
+  if (popBusy) return; popBusy = true;
+  const ps = [].slice.call(document.querySelectorAll('.popper'));
+  ps.forEach(function (p) { p.classList.add('show'); });
+  setTimeout(function () { ps.forEach(function (p) { p.classList.add('pull'); }); }, 650);
+  setTimeout(function () {
+    ps.forEach(function (p) { p.classList.remove('pull'); p.classList.add('pop'); shootFrom(p); });
+    setTimeout(function () { ps.forEach(function (p) { p.classList.remove('pop'); }); }, 180);
+  }, 1150);
+  setTimeout(function () { ps.forEach(function (p) { p.classList.remove('show'); }); popBusy = false; }, 3300);
+}
+var parts = [], popRaf = 0;
+const POPC = ['#ff5c8a', '#ffd84a', '#5cc8ff', '#7ee08a', '#b48cff', '#ff9f43', '#ffffff'];
+function shootFrom(p) {
+  const left = p.classList.contains('L'), ang = (left ? 38 : -38) * Math.PI / 180;
+  /* 꼬깔 입구(위쪽 가운데)를 회전한 위치 */
+  const ox = p.offsetLeft + 80, oy = p.offsetTop + 214;
+  const mx = ox + Math.sin(ang) * 190, my = oy - Math.cos(ang) * 190;
+  const dir = -Math.PI / 2 + ang, cv = $('#popC');
+  fitPopC(cv);const k = cv.width / window.innerWidth;
+  for (let i = 0; i < 90; i++) {
+    const a = dir + (Math.random() - .5) * .8, sp = (12 + Math.random() * 16) * k;
+    const streamer = i % 6 === 0;
+    parts.push({ x: mx * k, y: my * k, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, rot: Math.random() * 6, vr: (Math.random() - .5) * .4,
+      w: (streamer ? 6 : 10 + Math.random() * 8) * k, h: (streamer ? 70 + Math.random() * 50 : 6 + Math.random() * 6) * k,
+      c: POPC[(Math.random() * POPC.length) | 0], life: 3.2 + Math.random(), s: streamer, ph: Math.random() * 6 });
+  }
+  if (!popRaf) popRaf = requestAnimationFrame(popLoop);
+}
+var popLast = 0;
+function fitPopC(cv) {
+  const d = Math.min(2, window.devicePixelRatio || 1), W2 = Math.round(window.innerWidth * d), H2 = Math.round(window.innerHeight * d);
+  if (cv.width !== W2 || cv.height !== H2) { cv.width = W2; cv.height = H2; }
+}
+function popLoop(ts) {
+  const cv = $('#popC'), x = cv.getContext('2d');
+  fitPopC(cv);
+  const dt = Math.min(.05, popLast ? (ts - popLast) / 1000 : .016); popLast = ts;
+  x.clearRect(0, 0, cv.width, cv.height);
+  const g = cv.height * .55;
+  parts = parts.filter(function (q) { return (q.life -= dt) > 0 && q.y < cv.height + 200; });
+  parts.forEach(function (q) {
+    q.vx *= .985; q.vy = q.vy * .985 + g * dt * .06; q.x += q.vx * dt * 60; q.y += q.vy * dt * 60; q.rot += q.vr; q.ph += dt * 8;
+    x.save(); x.globalAlpha = Math.min(1, q.life); x.translate(q.x, q.y); x.rotate(q.rot);
+    x.fillStyle = q.c; x.strokeStyle = q.c;
+    if (q.s) { x.lineWidth = q.w; x.lineCap = 'round'; x.beginPath();
+      for (let j = 0; j <= 10; j++) { const yy = -q.h / 2 + q.h * j / 10, xx = Math.sin(q.ph + j * .9) * q.w * 1.6; if (j) x.lineTo(xx, yy); else x.moveTo(xx, yy); }
+      x.stroke(); }
+    else { x.scale(1, Math.abs(Math.cos(q.ph))); x.fillRect(-q.w / 2, -q.h / 2, q.w, q.h); }
+    x.restore();
   });
+  if (parts.length) popRaf = requestAnimationFrame(popLoop); else { popRaf = 0; popLast = 0; x.clearRect(0, 0, cv.width, cv.height); }
 }
