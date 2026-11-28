@@ -25,5 +25,24 @@
    "from": 360,
    "to": 935
   }
+ },
+ {
+  "file": "dino.png",
+  "name": "하트 공룡",
+  "move": [
+   "walk",
+   "jump"
+  ],
+  "flip": true,
+  "legs": {
+   "y": 610,
+   "split": [
+    470,
+    660,
+    822
+   ],
+   "from": 270,
+   "to": 975
+  }
  }
 ]
