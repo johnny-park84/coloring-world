@@ -15,7 +15,7 @@ void main(){vUv=uv;vec3 p=position;float px=uv.x*1000.,py=(1.-uv.y)*750.,z=p.z+u
  if(uK<.5){float k=pow(1.-uv.x,1.6);z+=sin(uv.x*7.-uT*7.)*.5*k;}
  else if(uK<1.5){float a=.05+.85*(.5+.5*sin(uT*10.));float s=p.x<0.?-1.:1.;float x=p.x;p.x=x*cos(a)-s*z0*sin(a);z=abs(x)*sin(a)+z0*cos(a);}
  else if(uK>2.5&&uK<3.5){float ly=uLegY>0.?uLegY:470.;if(py>ly){float ph=uLegX>0.?(px<uLegX?0.:3.14):(px<340.?0.:(px<450.?3.14:(px<550.?0.:3.14)));p.x+=sin(uT*6.+ph)*.26*(py-ly)/(642.-ly);}
-  if(px>600.&&py<330.)p.y+=sin(uT*3.)*.1*(330.-py)/200.;}
+  if(uLegX<=0.&&px>600.&&py<330.)p.y+=sin(uT*3.)*.1*(330.-py)/200.;}
  if(uSkin>.5){float wt[8];wt[0]=aW0.x;wt[1]=aW0.y;wt[2]=aW0.z;wt[3]=aW0.w;wt[4]=aW1.x;wt[5]=aW1.y;wt[6]=aW1.z;wt[7]=aW1.w;
   vec3 q=vec3(p.x,p.y,z),acc=vec3(0.);float sw=0.;
   for(int i=0;i<8;i++){acc+=wt[i]*(uBR[i]*(q-uBP[i])+uBP[i]+vec3(0.,0.,uBZ[i]));sw+=wt[i];}
