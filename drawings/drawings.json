@@ -4,5 +4,7 @@
 {"file": "dino.png", "name": "하트 공룡", "move": ["walk", "jump"], "flip": true, "legs": {"y": 610, "split": [470, 660, 822], "from": 270, "to": 975}},
 {"file": "나비.png", "name": "나비", "move": "flap"},
 {"file": "별.png", "name": "별", "move": ["hop", "jump"]},
-{"file": "움직이는걸 좋아하는 하트.png", "name": "움직이는걸 좋아하는 하트", "move": ["run", "jump", "walk"]}
+{"file": "움직이는걸 좋아하는 하트.png", "name": "움직이는걸 좋아하는 하트", "move": ["run", "jump", "walk"]},
+{"file": "외계인.png", "name": "외계인", "move": ["walk", "hop"]},
+{"file": "유니콘.png", "name": "유니콘", "move": ["walk", "jump"], "flip": true, "legs": {"y": 830, "split": [520], "from": 250, "to": 800}}
 ]
