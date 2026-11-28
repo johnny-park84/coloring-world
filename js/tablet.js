@@ -19,7 +19,9 @@ const car2=$('#car2d'),car3=$('#car3d');
 function addCard(t){
  const b=document.createElement('button');b.className='tcard';b.dataset.id=t.id;
  b.innerHTML='<canvas width="500" height="375"></canvas><span></span>';b.querySelector('span').textContent=t.name;
- (t.kind===4?car3:car2).appendChild(b);drawCard(b,t);
+ /* 사진으로 찍어 만든 그림 친구는 맨 앞에 */
+ if(t.drawn){const first=[].slice.call(car2.children).find(x=>{const q=TPL.find(z=>z.id===x.dataset.id);return !(q&&q.drawn)});car2.insertBefore(b,first||null)}
+ else (t.kind===4?car3:car2).appendChild(b);drawCard(b,t);
 }
 function drawCard(b,t){const x=b.querySelector('canvas').getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,500,375);x.setTransform(.5,0,0,.5,0,0);drawLines(x,t,9)}
 TPL.forEach(addCard);
