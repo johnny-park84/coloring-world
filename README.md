@@ -43,7 +43,8 @@ js/       compat.js  옛 TV 브라우저 보조
           tablet.js  색칠 화면
           party.js   벚꽃나무 파티장 배경 (TV)
           world.js   3D 놀이 나라 (TV)
-          tv.js      TV 화면, 그림 받기
+          tv.js      TV 화면, 그림 받기, 대기 모드 막기
+          music.js   TV 배경음악
 assets/   unicorn.js  유니콘(말) 모델과 도안 그림
 models/   추가 3D 모델 (.glb) + models.json
 vendor/   three.js r128, GLTFLoader, SkeletonUtils, mqtt.js (TV용으로 옛 문법 변환)
@@ -51,6 +52,12 @@ vendor/   three.js r128, GLTFLoader, SkeletonUtils, mqtt.js (TV용으로 옛 문
 
 ## TV 화면
 - 기본 모양은 **그림 인형**이에요. 태블릿 설정의 "모양 바꾸기"로 풍선 입체, 부품 조립으로 바꿀 수 있어요.
+
+## TV 소리와 대기 모드
+- 배경음악: 브라우저가 직접 만드는 잔잔한 오르골 음악(`js/music.js`, 음악 파일 없음). 새 친구가 오면 반짝 소리.
+  TV 화면의 "음악 끄기/켜기" 버튼이나 태블릿 설정의 "음악 켜기/끄기"로 바꿀 수 있어요.
+- 대기 모드 막기: LG 올레드 TV는 전체 화면에서 동영상이 재생 중이면 화면 보호기가 안 켜져서,
+  놀이 나라 뒤에서 보이지 않는 작은 검은 동영상(`assets/keepawake.mp4`)을 계속 재생해요.
 
 ## TV 브라우저 참고
 - LG webOS 4.x(2019년형 B9)의 웹 엔진은 Chromium 53이라, TV에서 읽는 파일은 최신 문법을 쓰지 않아요.

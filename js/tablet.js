@@ -367,6 +367,7 @@ $('#maxDn').onclick=()=>setMax(maxFriends-1);$('#maxUp').onclick=()=>setMax(maxF
 function showGuard(){const g=$('#guard');g.classList.toggle('on',inside);g.setAttribute('aria-pressed',inside);$('#guardTxt').textContent=inside?'켜짐':'꺼짐'}
 $('#guard').onclick=()=>{inside=!inside;try{localStorage.setItem('cw-inside',inside?'1':'0')}catch(e){}showGuard();toast(inside?'선 밖으로 안 나가요':'자유롭게 칠해요')};
 showGuard();
+$('#tvMusic').onclick=()=>{if(link){link.send({type:'music'});toast('TV 음악을 바꿨어요')}};
 $('#tvMode').onclick=()=>{if(link){link.send({type:'mode'});toast('TV 모양을 바꿨어요')}};
 $('#tvClear').onclick=()=>{if(link){link.send({type:'clear'});toast('친구들이 집에 갔어요')}};
 

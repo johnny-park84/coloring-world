@@ -17,3 +17,5 @@ body.ui .over{opacity:1}
 #toast{position:absolute;left:50%;top:14%;-webkit-transform:translateX(-50%) scale(.6);transform:translateX(-50%) scale(.6);background:#ffc93c;font-size:56px;padding:16px 44px;border-radius:36px;opacity:0;transition:all .35s;pointer-events:none;box-shadow:0 8px 0 #d99a00;white-space:nowrap}
 #toast.show{opacity:1;-webkit-transform:translateX(-50%) scale(1);transform:translateX(-50%) scale(1)}
 #msg{position:absolute;top:0;left:0;right:0;bottom:0;display:-webkit-box;display:flex;align-items:center;justify-content:center;text-align:center;font-size:30px;padding:40px}
+#awake{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;z-index:-1;background:#000}
+#gl{z-index:0}

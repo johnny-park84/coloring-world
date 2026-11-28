@@ -43,6 +43,7 @@ function receive(m) {
       addCreature(t, comp, true, glit);
       rememberCrew(t, comp, glit);
       toast('새 친구 등장!');
+      Music.chime();
       if (link) link.send({ type: 'ack', id: m.id });
     }
     function withGlit() {
@@ -71,6 +72,7 @@ function onMsg(m) {
   else if (m.type === 'draw') { if (worldReady) receive(m); else queue.push(m); }
   else if (m.type === 'clear') { clearCrew(); toast('친구들이 집에 갔어요'); }
   else if (m.type === 'mode') { toast(cycleMode() + '!'); }
+  else if (m.type === 'music') { toast(Music.toggle() ? '음악 켜요 ♪' : '음악 꺼요'); musicLabel(); }
 }
 
 link = Link.connect(room, 'tv', onMsg, function () { setStat(); });
@@ -118,3 +120,24 @@ function tvAutoFull() {
 }
 document.addEventListener('click', tvAutoFull);
 document.addEventListener('keydown', tvAutoFull);
+
+/* 배경음악: 바로 켜 보고, 막히면 리모컨을 처음 누를 때 켜져요 */
+function musicLabel() { $('#music').textContent = Music.isOn() ? '음악 끄기' : '음악 켜기'; }
+if (Music.isOn()) Music.start();
+function musicKick() { if (Music.isOn()) Music.start(); }
+document.addEventListener('click', musicKick);
+document.addEventListener('keydown', musicKick);
+$('#music').onclick = function () { Music.toggle(); musicLabel(); };
+musicLabel();
+
+/* 대기 모드 막기: LG 올레드 TV는 전체 화면에서 동영상이 재생 중이면 화면 보호기/대기 모드로 넘어가지 않아요.
+ * 그래서 놀이 나라 뒤에서 보이지 않는 작은 검은 동영상을 계속 재생해요. */
+const awake = $('#awake');
+awake.muted = true;
+function keepAwake() {
+  try { const r = awake.play(); if (r && r.catch) r.catch(function () {}); } catch (e) {}
+}
+keepAwake();
+document.addEventListener('click', keepAwake);
+document.addEventListener('keydown', keepAwake);
+setInterval(function () { if (awake.paused) keepAwake(); }, 15000);
