@@ -1,48 +1,8 @@
 [
- {
-  "file": "cat.png",
-  "name": "고양이",
-  "move": [
-   "walk",
-   "hop"
-  ]
- },
- {
-  "file": "pig.png",
-  "name": "리본 강아지",
-  "move": [
-   "walk",
-   "jump"
-  ],
-  "flip": true,
-  "legs": {
-   "y": 520,
-   "split": [
-    523,
-    665,
-    797
-   ],
-   "from": 360,
-   "to": 935
-  }
- },
- {
-  "file": "dino.png",
-  "name": "하트 공룡",
-  "move": [
-   "walk",
-   "jump"
-  ],
-  "flip": true,
-  "legs": {
-   "y": 610,
-   "split": [
-    470,
-    660,
-    822
-   ],
-   "from": 270,
-   "to": 975
-  }
- }
+{"file": "cat.png", "name": "고양이", "move": ["walk", "hop"]},
+{"file": "pig.png", "name": "리본 강아지", "move": ["walk", "jump"], "flip": true, "legs": {"y": 520, "split": [523, 665, 797], "from": 360, "to": 935}},
+{"file": "dino.png", "name": "하트 공룡", "move": ["walk", "jump"], "flip": true, "legs": {"y": 610, "split": [470, 660, 822], "from": 270, "to": 975}},
+{"file": "나비.png", "name": "나비", "move": "flap"},
+{"file": "별.png", "name": "별", "move": ["hop", "jump"]},
+{"file": "움직이는걸 좋아하는 하트.png", "name": "움직이는걸 좋아하는 하트", "move": ["run", "jump", "walk"]}
 ]
