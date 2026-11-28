@@ -14,6 +14,16 @@
    "walk",
    "jump"
   ],
-  "flip": true
+  "flip": true,
+  "legs": {
+   "y": 520,
+   "split": [
+    523,
+    665,
+    797
+   ],
+   "from": 360,
+   "to": 935
+  }
  }
 ]

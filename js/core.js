@@ -296,7 +296,11 @@ function buildDrawing(im,m){
  const img={lines:mk(i=>L2[i]&&!out[i]?LINE:0),mask:mk(i=>bodyG[i]?LINE:0)};img.ilines=img.lines;img.imask=img.mask;
  img.sample=mk(i=>id[i]?hex(DRAW_PAL[id[i]%DRAW_PAL.length]):0);
  const mvs=(Array.isArray(m.move)?m.move:[m.move||'walk']).map(String),mv=mvs[0],kind=mvs.indexOf('swim')>=0?0:mvs.indexOf('flap')>=0?1:3;
- return {id:'d-'+m.file,name:m.name||m.file,kind,w:m.w||4.2,foot:kind===3?maxY:0,hop:mv==='hop',run:mv==='run',moves:kind===3?mvs:null,legY:900,raster:true,drawn:true,
+ /* 다리 움직이기: legs 값은 그림 파일 픽셀 기준 {y:다리 시작 높이, split:[다리 사이 경계 x 3개], from:x, to:x} */
+ let legY=900,legB=null,legR=null;const ox=(W-dw)/2,oy=(H-dh)/2,tx=x=>{const X=ox+x*s;return m.flip?W-X:X};
+ if(m.legs&&kind===3){const g=m.legs;legY=oy+g.y*s;legB=(g.split||[]).map(tx).sort((a,b)=>a-b);while(legB.length<3)legB.push(1e4);
+  const r=[tx(g.from!=null?g.from:0),tx(g.to!=null?g.to:iw)].sort((a,b)=>a-b);legR=r}
+ return {id:'d-'+m.file,name:m.name||m.file,kind,w:m.w||4.2,foot:kind===3?maxY:0,hop:mv==='hop',run:mv==='run',moves:kind===3?mvs:null,legY,legB,legR,legFoot:legB?maxY:0,raster:true,drawn:true,
   shapes:[],lines:[],dots:[],rings:[],P:[],L:[],D:[],R:[],img};
 }
 function loadFolderDrawings(onEach){

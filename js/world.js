@@ -9,12 +9,12 @@ try{saved=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){saved=[]}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(saved.slice(-MAXC)))}catch(e){}}
 
 let R=null;const crew=[];
-const VS=`uniform float uT,uK,uZ,uLit,uSkin,uLegY,uLegX;uniform mat3 uBR[8];uniform vec3 uBP[8];uniform float uBZ[8];attribute vec4 aW0,aW1;varying vec2 vUv;varying float vL;
+const VS=`uniform float uT,uK,uZ,uLit,uSkin,uLegY,uLegX,uFoot;uniform vec3 uLegB;uniform vec2 uLegR;uniform mat3 uBR[8];uniform vec3 uBP[8];uniform float uBZ[8];attribute vec4 aW0,aW1;varying vec2 vUv;varying float vL;
 void main(){vUv=uv;vec3 p=position;float px=uv.x*1000.,py=(1.-uv.y)*750.,z=p.z+uZ,z0=z;
  vec3 n=normalize(normalMatrix*normal);vL=mix(1.,.62+.5*max(dot(n,normalize(vec3(.35,.55,.75))),0.),uLit);
  if(uK<.5){float k=pow(1.-uv.x,1.6);z+=sin(uv.x*7.-uT*7.)*.5*k;}
  else if(uK<1.5){float a=.05+.85*(.5+.5*sin(uT*10.));float s=p.x<0.?-1.:1.;float x=p.x;p.x=x*cos(a)-s*z0*sin(a);z=abs(x)*sin(a)+z0*cos(a);}
- else if(uK>2.5&&uK<3.5){float ly=uLegY>0.?uLegY:470.;if(py>ly){float ph=uLegX>0.?(px<uLegX?0.:3.14):(px<340.?0.:(px<450.?3.14:(px<550.?0.:3.14)));p.x+=sin(uT*6.+ph)*.26*(py-ly)/(642.-ly);}
+ else if(uK>2.5&&uK<3.5){float ly=uLegY>0.?uLegY:470.;float fy=uFoot>0.?uFoot:642.;if(py>ly&&(uLegB.x<=0.||(px>uLegR.x&&px<uLegR.y))){float ph=uLegB.x>0.?(px<uLegB.x?0.:(px<uLegB.y?3.14:(px<uLegB.z?0.:3.14))):(uLegX>0.?(px<uLegX?0.:3.14):(px<340.?0.:(px<450.?3.14:(px<550.?0.:3.14))));p.x+=sin(uT*6.+ph)*.26*min(1.,(py-ly)/max(1.,fy-ly));}
   if(uLegX<=0.&&px>600.&&py<330.)p.y+=sin(uT*3.)*.1*(330.-py)/200.;}
  if(uSkin>.5){float wt[8];wt[0]=aW0.x;wt[1]=aW0.y;wt[2]=aW0.z;wt[3]=aW0.w;wt[4]=aW1.x;wt[5]=aW1.y;wt[6]=aW1.z;wt[7]=aW1.w;
   vec3 q=vec3(p.x,p.y,z),acc=vec3(0.);float sw=0.;
@@ -158,7 +158,7 @@ function addCreature(t,img,fresh,glit,av){
  const mats=[],geos=[],texs=[tex];
  const inner=new T.Group(),wrap=new T.Group(),grp=new T.Group();
  const mk=(geo,z,shade,lit)=>{const m=new T.ShaderMaterial({vertexShader:VS,fragmentShader:FS,side:T.DoubleSide,
-   uniforms:{uMap:{value:tex},uT:{value:0},uK:{value:k},uZ:{value:z},uShade:{value:shade},uLit:{value:lit},uLegY:{value:t.legY||470},uLegX:{value:t.legX||0},uGlit:{value:gt||R.blank},uHasG:{value:gt?1:0}}});mats.push(m);inner.add(new T.Mesh(geo,m))};
+   uniforms:{uMap:{value:tex},uT:{value:0},uK:{value:k},uZ:{value:z},uShade:{value:shade},uLit:{value:lit},uLegY:{value:t.legY||470},uLegX:{value:t.legX||0},uFoot:{value:t.legFoot||0},uLegB:{value:new T.Vector3().fromArray(t.legB||[0,0,0])},uLegR:{value:new T.Vector2().fromArray(t.legR||[0,1000])},uGlit:{value:gt||R.blank},uHasG:{value:gt?1:0}}});mats.push(m);inner.add(new T.Mesh(geo,m))};
  const parts=[];
  const bones=[];
  /* 2D 친구는 항상 얇은 종이 한 장처럼 (부풀리지 않고 움직임만) */
@@ -225,7 +225,7 @@ function loop(){
   /* 새 친구 등장: 크게 오른쪽에서 가운데로 와서 잠깐 인사, 그다음 작아지며 뒤쪽 친구들에게 합류 */
   let entHold=false;
   if(c.ent){const e=c.ent,el=t-e.t0,air0=c.k===0||c.k===1;
-   if(el<4){entHold=true;const q=el<2.4?1-Math.pow(1-el/2.4,2):1;c.pos.x=11.5*(1-q);c.pos.z=6.4;
+   if(el<4){entHold=true;const q=el<2.4?1-Math.pow(1-el/2.4,2):1;c.pos.x=11.5*(1-q);c.pos.z=4.8;
     c.pos.y=air0?3.2+Math.sin(t*1.7)*.3:(c.k===4?0:c.base)+(el<2.4?Math.abs(Math.sin(t*7))*.14:0);c.a=Math.PI;c.rest=0;c.big=1.75}
    else{if(!e.go){e.go=1;c.tx=(Math.random()-.5)*14;c.tz=-2-Math.random()*5;c.ty=air0?2.8+Math.random()*3:0;c.cy=c.pos.y;c.rest=0}
     c.big=1+.75*Math.max(0,1-(el-4)/1.8);if(el>5.8){c.big=1;c.ent=null}}}
@@ -255,9 +255,11 @@ function loop(){
   if(c.still)c.lift.rotation.z=Math.sin(tt*8)*.06;
   const vx=c.pos.x-c.prev.x,vz=c.pos.z-c.prev.z;
   if(vx*vx+vz*vz>1e-7)c.head=angLerp(c.head,Math.atan2(-vz,vx),Math.min(1,dt*5));
-  c.grp.position.copy(c.pos);c.grp.rotation.y=c.head;
+  /* 크게 등장할 때 발이 땅속으로 들어가 잘리지 않게 그만큼 올려요 */
+  const lift=(c.big||1)>1&&c.k!==0&&c.k!==1&&c.k!==4?c.base*((c.big||1)-1):0;
+  c.grp.position.copy(c.pos);c.grp.position.y+=lift;c.grp.rotation.y=c.head;
   if(c.avS){if(c.topY===undefined&&t-c.born>1.3){const b=new R.T.Box3().setFromObject(c.grp);c.topY=isFinite(b.max.y)?(b.max.y-c.grp.position.y)/(c.grp.scale.y||1):2;c.avS.visible=true}
-   if(c.topY!==undefined){const bg=c.big||1;c.avS.position.set(c.pos.x,c.pos.y+(c.topY+.55)*bg+Math.sin(t*2+(c.off||0))*.06,c.pos.z);c.avS.scale.set(.95*Math.min(bg,1.4),.95*Math.min(bg,1.4),1)}}
+   if(c.topY!==undefined){const bg=c.big||1;c.avS.position.set(c.pos.x,c.grp.position.y+(c.topY+.55)*bg+Math.sin(t*2+(c.off||0))*.06,c.pos.z);c.avS.scale.set(.95*Math.min(bg,1.4),.95*Math.min(bg,1.4),1)}}
   if(c.k===0)c.grp.rotation.z=Math.sin(tt*.9)*.12;
   if(c.hopNow)c.grp.rotation.z=c.rest>0?0:Math.sin(tt*4.2)>0?Math.cos(tt*4.2)*.28:0;
   else if(c.k===3||c.k===4)c.grp.rotation.z=c.jt>0?Math.cos(Math.PI*(1-c.jt/.75))*.22:0;
@@ -300,8 +302,8 @@ function startWorld(){if(!initWorld())return false;if(!running){running=true;las
 
 /* 새로 온 친구는 화면 앞쪽 가운데에서 등장 */
 function front(c){
- c.ent={t0:R?R.clock.getElapsedTime():0};c.big=1.75;c.tx=0;c.tz=6.4;c.cy=3.2;
- c.pos.set(11.5,c.k===0||c.k===1?3.2:c.pos.y,6.4);c.a=Math.PI;
+ c.ent={t0:R?R.clock.getElapsedTime():0};c.big=1.75;c.tx=0;c.tz=4.8;c.cy=3.2;
+ c.pos.set(11.5,c.k===0||c.k===1?3.2:c.pos.y,4.8);c.a=Math.PI;
  if(R&&R.env)setTimeout(()=>R.env.burst(0,1.2,6),2300);
 }
 
