@@ -378,3 +378,15 @@ coreReady.then(()=>{
  document.querySelectorAll('.tcard').forEach(b=>{const t=TPL.find(x=>x.id===b.dataset.id);if(t&&t.raster)drawCard(b,t)});
  loadFolderModels(addCard);
 });
+
+/* ---------- 전체 화면 ----------
+ * 브라우저 주소창이 화면을 가리지 않도록, 화면을 처음 누르면 저절로 전체 화면이 돼요.
+ * (홈 화면 아이콘으로 열면 처음부터 전체 화면이라 그대로 둬요) */
+const isFull=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+const standalone=()=>matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches;
+let autoFull=true;
+function goFull(){if(isFull())return;const el=document.documentElement,f=el.requestFullscreen||el.webkitRequestFullscreen;
+ if(f){try{const r=f.call(el,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{})}catch(e){}}}
+function exitFull(){const f=document.exitFullscreen||document.webkitExitFullscreen;if(f){try{const r=f.call(document);if(r&&r.catch)r.catch(()=>{})}catch(e){}}}
+document.addEventListener('pointerup',()=>{if(autoFull&&!standalone())goFull()});
+$('#fullBtn').onclick=e=>{e.stopPropagation();if(isFull()){autoFull=false;exitFull()}else{autoFull=true;goFull()}};

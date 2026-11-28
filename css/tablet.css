@@ -57,7 +57,7 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
 .left .box,.side .box{flex:1;display:flex;flex-direction:column;min-height:0;padding:8px}
 .grid9,.tools{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:6px;min-height:0}
 .tool{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;min-height:0;background:rgba(255,255,255,.14);color:#fff;border-radius:14px;transition:transform .15s,background .15s}
-.tool svg{width:100%;max-width:64px;height:auto;max-height:40px;flex:none}
+.tool svg{width:100%;max-width:64px;flex:1 1 auto;min-height:0;max-height:40px}
 .tool .tint{fill:var(--cur)}
 .tool span{font-size:13px;white-space:nowrap;line-height:1.2}
 .tool.on{background:#fff;color:var(--ink);transform:scale(1.06);box-shadow:0 4px 0 var(--deep)}
@@ -70,10 +70,10 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
 .box{background:rgba(255,255,255,.14);border-radius:18px;padding:10px}
 .lab{font-size:14px;opacity:.85;margin:0 0 6px 4px}
 #colors{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:8px;place-items:center;min-height:0}
-.sw{aspect-ratio:1;height:100%;max-width:100%;max-height:76px;min-height:44px;border-radius:50%;border:3px solid rgba(255,255,255,.5);padding:0}
+.sw{aspect-ratio:1;height:100%;max-width:100%;max-height:76px;min-height:0;border-radius:50%;border:3px solid rgba(255,255,255,.5);padding:0}
 .sw.on{border:5px solid var(--sun);transform:scale(1.08)}
-.stamp{padding:0;background:#fff;border:3px solid transparent;overflow:hidden;min-height:0;display:grid;place-items:center;border-radius:14px}
-.stamp canvas{height:100%;max-height:84px;width:auto;max-width:100%;aspect-ratio:1;display:block}
+.stamp{position:relative;padding:0;background:#fff;border:3px solid transparent;overflow:hidden;min-height:0;border-radius:14px}
+.stamp canvas{position:absolute;top:2px;left:2px;width:calc(100% - 4px);height:calc(100% - 4px);object-fit:contain;display:block}
 .stamp.on{border-color:var(--sun);transform:scale(1.08)}
 
 /* 3. TV로 보내기 */
@@ -112,6 +112,18 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
 .acts{display:flex;gap:8px;margin-top:8px}.acts button{flex:1;background:#eef2f7}
 .close{background:var(--bg);color:#fff;margin-top:6px;min-height:52px}
 
+/* 브라우저 막대 때문에 화면이 낮을 때 */
+@media (max-height:640px) and (min-aspect-ratio:1/1){
+ .scr{padding:8px 12px 10px}.bar{min-height:50px}
+ .done{min-height:52px;font-size:22px}.done .star{width:38px;height:38px}
+ .guard{min-height:46px}.back{font-size:17px}
+ .paintbody{padding-top:6px;gap:10px}
+ .lab{font-size:12px;margin-bottom:3px}.left .box,.side .box{padding:6px}
+ .tool span{font-size:11px}.tool svg{max-height:30px}
+}
+/* 전체 화면 버튼 */
+.fullbtn{width:52px;height:52px;background:rgba(255,255,255,.16);color:#fff;display:grid;place-items:center}
+
 /* 세로로 들었을 때 */
 @media (max-aspect-ratio:1/1){
  .paintbody{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto}
@@ -122,11 +134,12 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
  .done{font-size:22px;padding-right:18px}
  .tool.on{transform:translateY(-8px) scale(1.04)}
  .side{order:3}
- #colors{grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:auto}
- .sw{height:auto;width:100%}
- .grid9,.tools{grid-auto-rows:auto}
- .stamp canvas{width:100%;height:auto}
- .tool{padding:6px 2px}
+ #colors{grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:auto}
+ .sw{height:auto;width:100%;max-height:none}
+ #stamps{grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:54px}
+ #stickers{grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:54px}
+ .tools{grid-auto-rows:58px}
+ .tool{padding:4px 2px}
  .bar h1{font-size:28px}
  #scrSelect .bar h1{position:static;transform:none;flex:1}
  .tcard{width:84vw}

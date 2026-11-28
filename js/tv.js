@@ -107,3 +107,14 @@ $('#newCode').onclick = function () {
   room = Link.newCode(); try { localStorage.setItem('cw-room', room); } catch (e) {}
   location.reload();
 };
+
+/* 리모컨으로 처음 누르면 저절로 전체 화면 */
+let tvFullTried = false;
+function tvAutoFull() {
+  if (tvFullTried) return; tvFullTried = true;
+  const d = document, el = d.documentElement;
+  if (d.fullscreenElement || d.webkitFullscreenElement) return;
+  try { (el.requestFullscreen || el.webkitRequestFullscreen).call(el); } catch (e) {}
+}
+document.addEventListener('click', tvAutoFull);
+document.addEventListener('keydown', tvAutoFull);
