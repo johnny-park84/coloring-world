@@ -140,3 +140,15 @@ musicLabel();
 
 /* 오래 켜 두어도 느려지지 않게 2시간마다 조용히 새로고침해요 (친구들은 TV에 저장돼 있어서 그대로예요) */
 setTimeout(function () { location.reload(); }, 2 * 60 * 60 * 1000);
+
+/* 화면 켜짐 유지: 휴대폰·맥 브라우저에서 이 화면이 열려 있는 동안 화면이 꺼지지 않게 해요 (지원하는 브라우저에서만) */
+var wakeLockObj = null;
+function keepScreenOn() {
+  if (!navigator.wakeLock || !navigator.wakeLock.request || wakeLockObj) return;
+  navigator.wakeLock.request('screen').then(function (l) {
+    wakeLockObj = l; l.addEventListener('release', function () { wakeLockObj = null; });
+  }).catch(function () {});
+}
+keepScreenOn();
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') keepScreenOn(); });
+document.addEventListener('click', keepScreenOn);

@@ -391,3 +391,15 @@ function goFull(){if(isFull())return;const el=document.documentElement,f=el.requ
 function exitFull(){const f=document.exitFullscreen||document.webkitExitFullscreen;if(f){try{const r=f.call(document);if(r&&r.catch)r.catch(()=>{})}catch(e){}}}
 document.addEventListener('pointerup',()=>{if(autoFull&&!standalone())goFull()});
 $('#fullBtn').onclick=e=>{e.stopPropagation();if(isFull()){autoFull=false;exitFull()}else{autoFull=true;goFull()}};
+
+/* 화면 켜짐 유지: 휴대폰·맥 브라우저에서 이 화면이 열려 있는 동안 화면이 꺼지지 않게 해요 (지원하는 브라우저에서만) */
+var wakeLockObj = null;
+function keepScreenOn() {
+  if (!navigator.wakeLock || !navigator.wakeLock.request || wakeLockObj) return;
+  navigator.wakeLock.request('screen').then(function (l) {
+    wakeLockObj = l; l.addEventListener('release', function () { wakeLockObj = null; });
+  }).catch(function () {});
+}
+keepScreenOn();
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') keepScreenOn(); });
+document.addEventListener('click', keepScreenOn);

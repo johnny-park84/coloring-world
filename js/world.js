@@ -1,5 +1,6 @@
-/* 화질 설정: 기본은 TV용 가벼운 모드 */
-const HQ=/[?&]q=high/.test(location.search),RSCALE=HQ?1:.62,FPS=HQ?60:30;
+/* LG TV 브라우저(webOS)에서만 가볍게, 휴대폰·맥에서는 고화질 (?q=high / ?q=lite 로 직접 고를 수도 있어요) */
+const IS_TV=/Web0S|WebOS|SmartTV|NetCast/i.test(navigator.userAgent);
+const HQ=/[?&]q=high/.test(location.search)||(!IS_TV&&!/[?&]q=lite/.test(location.search)),RSCALE=HQ?1:.62,FPS=HQ?60:30;
 /* TV: 3D 놀이 나라 */
 const KEY='coloring-world-tv-v1';
 let MAXC=10,demo=false;

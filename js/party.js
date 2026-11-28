@@ -150,7 +150,8 @@ function buildParty(T, sc) {
   }
 
   /* 흩날리는 꽃잎 */
-  const PN = (/[?&]q=high/.test(location.search) ? 240 : 90), petalG = new T.PlaneGeometry(.16, .11);
+  const LITE = (/Web0S|WebOS|SmartTV|NetCast/i.test(navigator.userAgent) && !/[?&]q=high/.test(location.search)) || /[?&]q=lite/.test(location.search);
+  const PN = LITE ? 90 : 240, petalG = new T.PlaneGeometry(.16, .11);
   const petal = new T.InstancedMesh(petalG, new T.MeshBasicMaterial({ color: 0xffc6dc, side: T.DoubleSide }), PN);
   const pd = [];
   for (let i = 0; i < PN; i++) pd.push({ x: (rnd() - .5) * 34, y: rnd() * 11, z: (rnd() - .5) * 26 - 3, v: .45 + rnd() * .5, ph: rnd() * 6, r: rnd() * 6 });
