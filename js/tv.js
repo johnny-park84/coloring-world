@@ -74,7 +74,8 @@ function receive(m) {
 function onMsg(m) {
   if (m.role !== 'tablet') return;
   tabletSeen = Date.now(); setStat();
-  if (m.max) setMaxC(m.max);
+  /* 최대 친구 수는 누군가 설정에서 직접 바꿨을 때만 적용 (여러 태블릿이 붙어도 값이 왔다 갔다 하지 않게) */
+  if (m.type === 'config' && m.max) setMaxC(m.max);
   if (m.type === 'hello') link.send({ type: 'here' });
   else if (m.type === 'config') { toast('친구 ' + MAXC + '마리까지 함께 놀아요'); }
   else if (m.type === 'draw') { if (worldReady) receive(m); else queue.push(m); }
