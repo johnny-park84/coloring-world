@@ -23,19 +23,15 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
 /* 1. 도안 고르기 */
 #scrSelect .bar{position:relative;justify-content:flex-end}
 #scrSelect .bar h1{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;flex:none}
-.carousel.grab{scroll-snap-type:none;cursor:grabbing}
-.carwrap{flex:1;position:relative;display:flex;align-items:center}
-.carousel{flex:1;height:100%;display:flex;gap:28px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px calc(50% - min(34vw,330px));scrollbar-width:none;align-items:center}
+.rows{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 0 10px}
+.rowlbl{flex:none;color:#fff;font-size:24px;padding:4px 28px 2px;opacity:.95}
+.carousel{flex:1;min-height:0;display:flex;gap:22px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;padding:8px 28px 18px;scrollbar-width:none;align-items:stretch}
 .carousel::-webkit-scrollbar{display:none}
-.tcard{flex:none;width:min(68vw,660px);scroll-snap-align:center;background:#fff;border-radius:32px;padding:18px 18px 10px;box-shadow:0 10px 0 var(--deep);display:flex;flex-direction:column;align-items:center;transition:transform .25s}
-.tcard canvas{width:100%;height:auto;display:block}
-.tcard span{font-size:30px;color:var(--ink);padding:4px 0}
+.carousel.grab{scroll-snap-type:none;cursor:grabbing}
+.tcard{flex:none;height:100%;aspect-ratio:4/3.5;scroll-snap-align:start;background:#fff;border-radius:26px;padding:10px 10px 4px;box-shadow:0 8px 0 var(--deep);display:flex;flex-direction:column;align-items:center;transition:transform .25s}
+.tcard canvas{flex:1;min-height:0;width:100%;object-fit:contain;display:block}
+.tcard span{flex:none;font-size:24px;color:var(--ink);padding:2px 0}
 .tcard:active{transform:scale(.97)}
-.nav{position:absolute;top:50%;margin-top:-34px;width:68px;height:68px;border-radius:50%;font-size:48px;line-height:1;background:rgba(255,255,255,.9);z-index:2;box-shadow:0 5px 0 var(--deep)}
-.prev{left:4px}.next{right:4px}
-.dots{display:flex;justify-content:center;gap:10px;flex:none;padding-top:8px}
-.dots i{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.35);transition:.2s}
-.dots i.on{background:var(--sun);width:30px;border-radius:6px}
 
 /* 2. 색칠하기 */
 .done{position:relative;display:flex;align-items:center;gap:8px;font-size:26px;padding:4px 26px 4px 12px;min-height:64px;border-radius:40px;
@@ -142,7 +138,5 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
  .tool{padding:4px 2px}
  .bar h1{font-size:28px}
  #scrSelect .bar h1{position:static;transform:none;flex:1}
- .tcard{width:84vw}
- .carousel{padding:10px 8vw}
 }
 @media (prefers-reduced-motion:reduce){.scr,#toast,.tool{transition:none}.hint,.done,.done .star,.done .sp{animation:none}}

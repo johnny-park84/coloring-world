@@ -1,3 +1,31 @@
 [
-  { "file": "Fox.glb", "name": "여우" }
+ {
+  "file": "Fox.glb",
+  "name": "여우"
+ },
+ {
+  "file": "Alpaca.glb",
+  "name": "알파카",
+  "simple": true
+ },
+ {
+  "file": "Stag.glb",
+  "name": "수사슴",
+  "simple": true
+ },
+ {
+  "file": "Bull.glb",
+  "name": "황소",
+  "simple": true
+ },
+ {
+  "file": "Donkey.glb",
+  "name": "당나귀",
+  "simple": true
+ },
+ {
+  "file": "Husky.glb",
+  "name": "허스키",
+  "simple": true
+ }
 ]

@@ -171,7 +171,8 @@ function composeCanvas(t,src){
 }
 
 /* 3D 모델에서 도안 만들기 */
-function buildTemplate(g,name){
+function buildTemplate(g,name,opt){
+ opt=opt||{};const SIMPLE=!!opt.simple;const colCnt=[];
  const T=THREE,sc=g.scene;sc.updateMatrixWorld(true);
  const meshes=[];sc.traverse(o=>{if(o.isMesh&&o.geometry&&o.geometry.attributes.position)meshes.push(o)});
  if(!meshes.length)throw new Error('모양이 없는 파일이에요');
@@ -196,10 +197,12 @@ function buildTemplate(g,name){
    a.fromBufferAttribute(P,i0).applyMatrix4(m.matrixWorld);b2.fromBufferAttribute(P,i1).applyMatrix4(m.matrixWorld);c2.fromBufferAttribute(P,i2).applyMatrix4(m.matrixWorld);
    const mi2=matOf(t),mat=mats[mi2]||mats[0];let bg='';
    if(SI&&m.skeleton){const g0=dom(i0),g1=dom(i1),g2=dom(i2);bg=g0===g1||g0===g2?g0:g1===g2?g1:g0}
-   const k=kid(mi+'|'+mi2+'|'+bg);if(!keyCol[k])keyCol[k]=mat&&mat.color&&!mat.map?'#'+mat.color.getHexString():'#ffffff';
+   const isDark=SIMPLE&&mat&&mat.color&&!mat.map&&(mat.color.r*.3+mat.color.g*.59+mat.color.b*.11)<.012;
+   const k=kid(SIMPLE?mi+'|'+bg:mi+'|'+mi2+'|'+bg);const hx=mat&&mat.color&&!mat.map?'#'+(mat.color.clone().convertLinearToSRGB?mat.color.clone().convertLinearToSRGB():mat.color).getHexString():'#ffffff';if(!keyCol[k])keyCol[k]=hx;if(SIMPLE&&!isDark){const cm=colCnt[k]||(colCnt[k]={});cm[hx]=(cm[hx]||0)+1}
    const pp=q=>[(A.elements[0]*q.x+A.elements[8]*q.z+A.elements[12])*W,(1-(A.elements[5]*q.y+A.elements[13]))*H];
-   tris.push({d:(a[dA]+b2[dA]+c2[dA])/3,k,p:[pp(a),pp(b2),pp(c2)]})}});
+   const tr={d:(a[dA]+b2[dA]+c2[dA])/3,k,p:[pp(a),pp(b2),pp(c2)],dk:isDark};tris.push(tr)}});
  tris.sort((p,q)=>p.d-q.d);
+ if(SIMPLE)colCnt.forEach((cm,k)=>{if(!cm)return;let best=null,bc=0;for(const h in cm)if(cm[h]>bc){bc=cm[h];best=h}if(best)keyCol[k]=best});
  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');x.lineWidth=1.2;x.lineJoin='round';
  const idc=k=>`rgb(${k&255},${k>>8&255},${(k>>16&255)+1})`;
  for(const t of tris){x.fillStyle=x.strokeStyle=idc(t.k);x.beginPath();x.moveTo(...t.p[0]);x.lineTo(...t.p[1]);x.lineTo(...t.p[2]);x.closePath();x.fill();x.stroke()}
@@ -214,6 +217,17 @@ function buildTemplate(g,name){
    for(const q of [X>0?j-1:-1,X<W-1?j+1:-1,j-W,j+W]){if(q<0||q>=N||lab[q]>=0||id[q]!==k)continue;lab[q]=i;stack.push(q)}}
   if(comp.length<350){const cnt=new Map();for(const j of comp){const X=j%W;for(const q of [X>0?j-1:-1,X<W-1?j+1:-1,j-W,j+W]){if(q<0||q>=N)continue;const z=id[q];if(z&&z!==k)cnt.set(z,(cnt.get(z)||0)+1)}}
    let best=0,bc=0;cnt.forEach((c,z)=>{if(c>bc){bc=c;best=z}});if(best)for(const j of comp)id[j]=best}}
+ if(SIMPLE){/* 안쪽 경계를 부드럽게: 주변에서 가장 많은 영역으로 맞추기 */
+  const r=5;for(let pass=0;pass<3;pass++){const src=id.slice();for(let y=r;y<H-r;y++)for(let X=r;X<W-r;X++){const i=y*W+X;if(!src[i])continue;
+   const c0=src[i];let same=0,tot=0;const cnt=new Map();
+   for(let dy=-r;dy<=r;dy+=2)for(let dx=-r;dx<=r;dx+=2){const z=src[i+dy*W+dx];if(!z)continue;tot++;if(z===c0)same++;else cnt.set(z,(cnt.get(z)||0)+1)}
+   if(same*2>=tot)continue;let best=c0,bc=same;cnt.forEach((c,z)=>{if(c>bc){bc=c;best=z}});id[i]=best}}
+  /* 작은 조각 다시 합치기 */
+  lab.fill(-1);for(let i=0;i<N;i++){if(lab[i]>=0||!id[i])continue;const k=id[i],comp=[];stack.push(i);lab[i]=i;
+   while(stack.length){const j=stack.pop();comp.push(j);const X=j%W;
+    for(const q of [X>0?j-1:-1,X<W-1?j+1:-1,j-W,j+W]){if(q<0||q>=N||lab[q]>=0||id[q]!==k)continue;lab[q]=i;stack.push(q)}}
+   if(comp.length<1800){const cnt=new Map();for(const j of comp){const X=j%W;for(const q of [X>0?j-1:-1,X<W-1?j+1:-1,j-W,j+W]){if(q<0||q>=N)continue;const z=id[q];if(z&&z!==k)cnt.set(z,(cnt.get(z)||0)+1)}}
+    let best=0,bc=0;cnt.forEach((c,z)=>{if(c>bc){bc=c;best=z}});if(best)for(const j of comp)id[j]=best}}}
  const OL=new Uint8Array(N),IL=new Uint8Array(N);
  for(let i=0;i<N;i++){const X=i%W;for(const q of [X<W-1?i+1:-1,i+W<N?i+W:-1]){if(q<0||id[q]===id[i])continue;if(!id[q]||!id[i]){OL[i]=OL[q]=1}else IL[i]=1}}
  const grow=(m,r)=>{for(let it=0;it<r;it++){const n2=m.slice();for(let i=0;i<N;i++)if(m[i]){const X=i%W;if(X>0)n2[i-1]=1;if(X<W-1)n2[i+1]=1;if(i>=W)n2[i-W]=1;if(i+W<N)n2[i+W]=1}m.set(n2)}return m};
@@ -223,7 +237,10 @@ function buildTemplate(g,name){
  const LINE=[34,34,34,255];
  const body=new Uint8Array(N);for(let i=0;i<N;i++)body[i]=id[i]?1:0;const bodyG=grow(body.slice(),4);
  const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16),255];
- const img={lines:soft(mk(i=>OL[i]||IL[i]?LINE:0)),ilines:soft(mk(i=>IL[i]&&!OL[i]?LINE:0)),
+ const linesC=soft(mk(i=>OL[i]||IL[i]?LINE:0));
+ if(SIMPLE){/* 눈·코처럼 아주 어두운 부분은 검은 점으로 */const lx=linesC.getContext('2d');lx.fillStyle=lx.strokeStyle='#222';lx.lineWidth=1.2;
+  for(const t of tris)if(t.dk){lx.beginPath();lx.moveTo(...t.p[0]);lx.lineTo(...t.p[1]);lx.lineTo(...t.p[2]);lx.closePath();lx.fill();lx.stroke()}}
+ const img={lines:linesC,ilines:soft(mk(i=>IL[i]&&!OL[i]?LINE:0)),
   mask:mk(i=>bodyG[i]||OL[i]?LINE:0),imask:mk(i=>id[i]&&!OL[i]?LINE:0),sample:mk(i=>id[i]?hex(keyCol[id[i]]):0)};
  const sc2=Math.min(2.6/ext.y,4.6/ext[hA]);
  return {id:'custom'+Date.now(),name:name,kind:4,w:4,foot:0,raster:true,custom:true,shapes:[],lines:[],dots:[],rings:[],P:[],L:[],D:[],R:[],img,
@@ -241,7 +258,7 @@ function loadFolderModels(onEach){
   let p=Promise.resolve();const out=[];
   (list||[]).forEach(m=>{p=p.then(()=>fetch('models/'+m.file).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()})
    .then(buf=>new Promise((ok,no)=>new THREE.GLTFLoader().parse(buf,'',ok,no)))
-   .then(g=>{const t=buildTemplate(g,m.name||m.file);t.id='m-'+m.file;t.custom=false;if(m.flip)t.model.flip=true;TPL.push(t);out.push(t);if(onEach)onEach(t)})
+   .then(g=>{const t=buildTemplate(g,m.name||m.file,m);t.id='m-'+m.file;t.custom=false;if(m.flip)t.model.flip=true;TPL.push(t);out.push(t);if(onEach)onEach(t)})
    .catch(e=>console.warn('모델을 읽지 못했어요',m.file,e)))});
   return p.then(()=>out)});
 }

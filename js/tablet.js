@@ -15,29 +15,22 @@ function show(id){
 }
 
 /* ---------- 1. 도안 고르기 ---------- */
-const car=$('#carousel'),dots=$('#dots');
+const car2=$('#car2d'),car3=$('#car3d');
 function addCard(t){
  const b=document.createElement('button');b.className='tcard';b.dataset.id=t.id;
  b.innerHTML='<canvas width="500" height="375"></canvas><span></span>';b.querySelector('span').textContent=t.name;
- car.appendChild(b);drawCard(b,t);
- dots.appendChild(document.createElement('i'));markDot();
+ (t.kind===4?car3:car2).appendChild(b);drawCard(b,t);
 }
 function drawCard(b,t){const x=b.querySelector('canvas').getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,500,375);x.setTransform(.5,0,0,.5,0,0);drawLines(x,t,9)}
 TPL.forEach(addCard);
 /* 마우스로도 끌어서 넘기기 (태블릿은 손가락으로 바로 넘어가요) */
-let dragX=null,dragS=0,dragged=false,justDragged=false;
-car.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;dragX=e.clientX;dragS=car.scrollLeft;dragged=false});
-window.addEventListener('pointermove',e=>{if(dragX===null)return;const d=e.clientX-dragX;if(Math.abs(d)>6){dragged=true;car.classList.add('grab')}if(dragged)car.scrollLeft=dragS-d});
-window.addEventListener('pointerup',e=>{if(dragX===null)return;const d=e.clientX-dragX;dragX=null;if(!dragged)return;dragged=false;justDragged=true;setTimeout(()=>{justDragged=false},0);
- car.classList.remove('grab');const w=car.firstElementChild.offsetWidth+28,i=Math.round((dragS-d)/w)+(Math.abs(d)>60&&Math.round((dragS-d)/w)===Math.round(dragS/w)?(d<0?1:-1):0);
- const cards=car.children;cards[Math.max(0,Math.min(cards.length-1,i))].scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})});
-car.onclick=e=>{if(justDragged)return;const b=e.target.closest('.tcard');if(!b)return;openTpl(TPL.find(t=>t.id===b.dataset.id))};
-function curIndex(){const w=car.firstElementChild?car.firstElementChild.offsetWidth+28:1;return Math.round(car.scrollLeft/w)}
-function markDot(){const i=curIndex();[...dots.children].forEach((d,k)=>d.classList.toggle('on',k===i))}
-car.addEventListener('scroll',()=>requestAnimationFrame(markDot));
-function go(d){const cards=car.children,i=Math.max(0,Math.min(cards.length-1,curIndex()+d));cards[i].scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})}
-$('#prev').onclick=()=>go(-1);$('#next').onclick=()=>go(1);
-document.addEventListener('keydown',e=>{if(!$('#scrSelect').classList.contains('on'))return;if(e.key==='ArrowLeft')go(-1);if(e.key==='ArrowRight')go(1)});
+let dragC=null,dragX=0,dragS=0,dragged=false,justDragged=false;
+[car2,car3].forEach(c=>{
+ c.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;dragC=c;dragX=e.clientX;dragS=c.scrollLeft;dragged=false});
+ c.onclick=e=>{if(justDragged)return;const b=e.target.closest('.tcard');if(!b)return;openTpl(TPL.find(t=>t.id===b.dataset.id))};
+});
+window.addEventListener('pointermove',e=>{if(!dragC)return;const d=e.clientX-dragX;if(Math.abs(d)>6){dragged=true;dragC.classList.add('grab')}if(dragged)dragC.scrollLeft=dragS-d});
+window.addEventListener('pointerup',()=>{if(!dragC)return;const c=dragC;dragC=null;c.classList.remove('grab');if(!dragged)return;dragged=false;justDragged=true;setTimeout(()=>{justDragged=false},0)});
 
 function openTpl(t){
  if(!t)return;st.tpl=t;$('#tplName').textContent=t.name;
