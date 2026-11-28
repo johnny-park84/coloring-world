@@ -9,12 +9,12 @@ try{saved=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){saved=[]}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(saved.slice(-MAXC)))}catch(e){}}
 
 let R=null;const crew=[];
-const VS=`uniform float uT,uK,uZ,uLit,uSkin,uLegY,uLegX,uFoot;uniform vec3 uLegB;uniform vec2 uLegR;uniform mat3 uBR[8];uniform vec3 uBP[8];uniform float uBZ[8];attribute vec4 aW0,aW1;varying vec2 vUv;varying float vL;
+const VS=`uniform float uT,uK,uZ,uLit,uSkin,uLegY,uLegX,uFoot,uLegA;uniform vec3 uLegB;uniform vec2 uLegR;uniform mat3 uBR[8];uniform vec3 uBP[8];uniform float uBZ[8];attribute vec4 aW0,aW1;varying vec2 vUv;varying float vL;
 void main(){vUv=uv;vec3 p=position;float px=uv.x*1000.,py=(1.-uv.y)*750.,z=p.z+uZ,z0=z;
  vec3 n=normalize(normalMatrix*normal);vL=mix(1.,.62+.5*max(dot(n,normalize(vec3(.35,.55,.75))),0.),uLit);
  if(uK<.5){float k=pow(1.-uv.x,1.6);z+=sin(uv.x*7.-uT*7.)*.5*k;}
  else if(uK<1.5){float a=.05+.85*(.5+.5*sin(uT*10.));float s=p.x<0.?-1.:1.;float x=p.x;p.x=x*cos(a)-s*z0*sin(a);z=abs(x)*sin(a)+z0*cos(a);}
- else if(uK>2.5&&uK<3.5){float ly=uLegY>0.?uLegY:470.;float fy=uFoot>0.?uFoot:642.;if(py>ly&&(uLegB.x<=0.||(px>uLegR.x&&px<uLegR.y))){float ph=uLegB.x>0.?(px<uLegB.x?0.:(px<uLegB.y?3.14:(px<uLegB.z?0.:3.14))):(uLegX>0.?(px<uLegX?0.:3.14):(px<340.?0.:(px<450.?3.14:(px<550.?0.:3.14))));p.x+=sin(uT*6.+ph)*.26*min(1.,(py-ly)/max(1.,fy-ly));}
+ else if(uK>2.5&&uK<3.5){float ly=uLegY>0.?uLegY:470.;float fy=uFoot>0.?uFoot:642.;if(py>ly&&(uLegB.x<=0.||(px>uLegR.x&&px<uLegR.y))){float ph=uLegB.x>0.?(px<uLegB.x?0.:(px<uLegB.y?3.14:(px<uLegB.z?0.:3.14))):(uLegX>0.?(px<uLegX?0.:3.14):(px<340.?0.:(px<450.?3.14:(px<550.?0.:3.14))));p.x+=sin(uT*6.+ph)*uLegA*min(1.,(py-ly)/max(1.,fy-ly));}
   if(uLegX<=0.&&px>600.&&py<330.)p.y+=sin(uT*3.)*.1*(330.-py)/200.;}
  if(uSkin>.5){float wt[8];wt[0]=aW0.x;wt[1]=aW0.y;wt[2]=aW0.z;wt[3]=aW0.w;wt[4]=aW1.x;wt[5]=aW1.y;wt[6]=aW1.z;wt[7]=aW1.w;
   vec3 q=vec3(p.x,p.y,z),acc=vec3(0.);float sw=0.;
@@ -158,7 +158,7 @@ function addCreature(t,img,fresh,glit,av){
  const mats=[],geos=[],texs=[tex];
  const inner=new T.Group(),wrap=new T.Group(),grp=new T.Group();
  const mk=(geo,z,shade,lit)=>{const m=new T.ShaderMaterial({vertexShader:VS,fragmentShader:FS,side:T.DoubleSide,
-   uniforms:{uMap:{value:tex},uT:{value:0},uK:{value:k},uZ:{value:z},uShade:{value:shade},uLit:{value:lit},uLegY:{value:t.legY||470},uLegX:{value:t.legX||0},uFoot:{value:t.legFoot||0},uLegB:{value:new T.Vector3().fromArray(t.legB||[0,0,0])},uLegR:{value:new T.Vector2().fromArray(t.legR||[0,1000])},uGlit:{value:gt||R.blank},uHasG:{value:gt?1:0}}});mats.push(m);inner.add(new T.Mesh(geo,m))};
+   uniforms:{uMap:{value:tex},uT:{value:0},uK:{value:k},uZ:{value:z},uShade:{value:shade},uLit:{value:lit},uLegY:{value:t.legY||470},uLegX:{value:t.legX||0},uFoot:{value:t.legFoot||0},uLegA:{value:t.legA||.26},uLegB:{value:new T.Vector3().fromArray(t.legB||[0,0,0])},uLegR:{value:new T.Vector2().fromArray(t.legR||[0,1000])},uGlit:{value:gt||R.blank},uHasG:{value:gt?1:0}}});mats.push(m);inner.add(new T.Mesh(geo,m))};
  const parts=[];
  const bones=[];
  /* 2D 친구는 항상 얇은 종이 한 장처럼 (부풀리지 않고 움직임만) */

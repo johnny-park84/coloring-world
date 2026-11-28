@@ -300,7 +300,7 @@ function buildDrawing(im,m){
  let legY=900,legB=null,legR=null;const ox=(W-dw)/2,oy=(H-dh)/2,tx=x=>{const X=ox+x*s;return m.flip?W-X:X};
  if(m.legs&&kind===3){const g=m.legs;legY=oy+g.y*s;legB=(g.split||[]).map(tx).sort((a,b)=>a-b);while(legB.length<3)legB.push(1e4);
   const r=[tx(g.from!=null?g.from:0),tx(g.to!=null?g.to:iw)].sort((a,b)=>a-b);legR=r}
- return {id:'d-'+m.file,name:m.name||m.file,kind,w:m.w||4.2,foot:kind===3?maxY:0,hop:mv==='hop',run:mv==='run',moves:kind===3?mvs:null,legY,legB,legR,legFoot:legB?maxY:0,raster:true,drawn:true,
+ return {id:'d-'+m.file,name:m.name||m.file,kind,w:m.w||4.2,foot:kind===3?maxY:0,hop:mv==='hop',run:mv==='run',moves:kind===3?mvs:null,legY,legB,legR,legFoot:legB?maxY:0,legA:m.legs&&m.legs.swing||.45,raster:true,drawn:true,
   shapes:[],lines:[],dots:[],rings:[],P:[],L:[],D:[],R:[],img};
 }
 function loadFolderDrawings(onEach){
