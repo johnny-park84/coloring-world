@@ -34,12 +34,14 @@ window.addEventListener('pointerup',()=>{if(!dragC)return;const c=dragC;dragC=nu
 
 function openTpl(t){
  if(!t)return;st.tpl=t;$('#tplName').textContent=t.name;
- lctx.clearRect(0,0,W,H);drawLines(lctx,t,7);labels=null;regionCache={};
+ lctx.clearRect(0,0,W,H);drawLines(lctx,t,7);labels=null;clearRegions();
  pctx.clearRect(0,0,W,H);glX.clearRect(0,0,W,H);stX.clearRect(0,0,W,H);glPts=[];
  const w=work[t.id];if(w){pctx.putImageData(w.p,0,0);glX.putImageData(w.g,0,0);stX.putImageData(w.s,0,0);glPts=w.pts.slice()}
  refreshGlit();show('scrPaint');
 }
-$('#toSelect').onclick=()=>{if(st.tpl)work[st.tpl.id]={p:pctx.getImageData(0,0,W,H),g:glX.getImageData(0,0,W,H),s:stX.getImageData(0,0,W,H),pts:glPts.slice()};show('scrSelect')};
+$('#toSelect').onclick=()=>{if(st.tpl){delete work[st.tpl.id];work[st.tpl.id]={p:pctx.getImageData(0,0,W,H),g:glX.getImageData(0,0,W,H),s:stX.getImageData(0,0,W,H),pts:glPts.slice()};
+ /* 칠하다 만 그림은 최근 3개까지만 기억해요 (메모리 아끼기) */
+ const ks=Object.keys(work);while(ks.length>3)delete work[ks.shift()]}clearRegions();show('scrSelect')};
 
 /* ---------- 2. 색칠하기 ---------- */
 const paper=$('#paper');
@@ -164,7 +166,10 @@ function sticker(ctx,kind,px,py,R,color){
 drawStampButtons();
 
 /* 선 밖으로 안 나가게: 도안 선으로 나뉜 칸을 미리 계산해 두고, 시작한 칸 안에만 칠해요 */
-let labels=null,regionCache={};
+let labels=null,regionCache={},regionOrder=[];
+/* 칸 모양 그림판은 메모리를 많이 써서 최근 4개만 남기고 바로 비워요 */
+function freeC(c){if(c){c.width=0;c.height=0}}
+function clearRegions(){for(const k in regionCache)freeC(regionCache[k]);regionCache={};regionOrder=[]}
 function buildLabels(){
  const d=lctx.getImageData(0,0,W,H).data,N=W*H,lab=new Int32Array(N),stack=[];let id=0;
  for(let i=0;i<N;i++)if(d[i*4+3]>110)lab[i]=-1;
@@ -186,7 +191,9 @@ function regionCanvas(id){
  for(let it=0;it<4;it++){const n=m.slice();for(let i=0;i<N;i++){if(m[i])continue;const x=i%W;if((x>0&&m[i-1])||(x<W-1&&m[i+1])||(i>=W&&m[i-W])||(i+W<N&&m[i+W]))n[i]=1}m.set(n)}
  const c=document.createElement('canvas');c.width=W;c.height=H;const cx=c.getContext('2d'),im=cx.createImageData(W,H);
  for(let i=0;i<N;i++)if(m[i])im.data[i*4+3]=255;cx.putImageData(im,0,0);
- c.x0=x0;c.x1=x1;return regionCache[id]=c;
+ c.x0=x0;c.x1=x1;regionCache[id]=c;regionOrder.push(id);
+ while(regionOrder.length>4){const o=regionOrder.shift();freeC(regionCache[o]);delete regionCache[o]}
+ return c;
 }
 
 /* 한 번 그리는 동안(손가락을 떼기 전까지) 쓰는 임시 그림판 */
