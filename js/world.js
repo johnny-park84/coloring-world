@@ -9,12 +9,12 @@ try{saved=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){saved=[]}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(saved.slice(-MAXC)))}catch(e){}}
 
 let R=null;const crew=[];
-const VS=`uniform float uT,uK,uZ,uLit,uSkin,uLegY;uniform mat3 uBR[8];uniform vec3 uBP[8];uniform float uBZ[8];attribute vec4 aW0,aW1;varying vec2 vUv;varying float vL;
+const VS=`uniform float uT,uK,uZ,uLit,uSkin,uLegY,uLegX;uniform mat3 uBR[8];uniform vec3 uBP[8];uniform float uBZ[8];attribute vec4 aW0,aW1;varying vec2 vUv;varying float vL;
 void main(){vUv=uv;vec3 p=position;float px=uv.x*1000.,py=(1.-uv.y)*750.,z=p.z+uZ,z0=z;
  vec3 n=normalize(normalMatrix*normal);vL=mix(1.,.62+.5*max(dot(n,normalize(vec3(.35,.55,.75))),0.),uLit);
  if(uK<.5){float k=pow(1.-uv.x,1.6);z+=sin(uv.x*7.-uT*7.)*.5*k;}
  else if(uK<1.5){float a=.05+.85*(.5+.5*sin(uT*10.));float s=p.x<0.?-1.:1.;float x=p.x;p.x=x*cos(a)-s*z0*sin(a);z=abs(x)*sin(a)+z0*cos(a);}
- else if(uK>2.5&&uK<3.5){float ly=uLegY>0.?uLegY:470.;if(py>ly){float ph=px<340.?0.:(px<450.?3.14:(px<550.?0.:3.14));p.x+=sin(uT*6.+ph)*.26*(py-ly)/(642.-ly);}
+ else if(uK>2.5&&uK<3.5){float ly=uLegY>0.?uLegY:470.;if(py>ly){float ph=uLegX>0.?(px<uLegX?0.:3.14):(px<340.?0.:(px<450.?3.14:(px<550.?0.:3.14)));p.x+=sin(uT*6.+ph)*.26*(py-ly)/(642.-ly);}
   if(px>600.&&py<330.)p.y+=sin(uT*3.)*.1*(330.-py)/200.;}
  if(uSkin>.5){float wt[8];wt[0]=aW0.x;wt[1]=aW0.y;wt[2]=aW0.z;wt[3]=aW0.w;wt[4]=aW1.x;wt[5]=aW1.y;wt[6]=aW1.z;wt[7]=aW1.w;
   vec3 q=vec3(p.x,p.y,z),acc=vec3(0.);float sw=0.;
@@ -158,7 +158,7 @@ function addCreature(t,img,fresh,glit){
  const mats=[],geos=[],texs=[tex];
  const inner=new T.Group(),wrap=new T.Group(),grp=new T.Group();
  const mk=(geo,z,shade,lit)=>{const m=new T.ShaderMaterial({vertexShader:VS,fragmentShader:FS,side:T.DoubleSide,
-   uniforms:{uMap:{value:tex},uT:{value:0},uK:{value:k},uZ:{value:z},uShade:{value:shade},uLit:{value:lit},uLegY:{value:t.legY||470},uGlit:{value:gt||R.blank},uHasG:{value:gt?1:0}}});mats.push(m);inner.add(new T.Mesh(geo,m))};
+   uniforms:{uMap:{value:tex},uT:{value:0},uK:{value:k},uZ:{value:z},uShade:{value:shade},uLit:{value:lit},uLegY:{value:t.legY||470},uLegX:{value:t.legX||0},uGlit:{value:gt||R.blank},uHasG:{value:gt?1:0}}});mats.push(m);inner.add(new T.Mesh(geo,m))};
  const parts=[];
  const bones=[];
  if(MODE==='parts'&&t.id!=='car'){
@@ -217,16 +217,17 @@ function loop(){
   const tt=t+c.off;c.prev.copy(c.pos);
   if(c.k===0){const w=.18*c.sp;c.pos.set(c.fx+c.A*Math.sin(w*tt),c.fy+Math.sin(tt*.9)*.6,c.fz+c.B*Math.sin(2*w*tt))}
   else if(c.k===2){c.a+=dt*c.sp*.55;c.pos.set(Math.cos(c.a)*c.lane,c.base+Math.abs(Math.sin(tt*12))*.04,Math.sin(c.a)*c.lane)}
-  else{const gr=c.k>=3,lim=gr?(c.t&&c.t.run?8:6.2):10,spd=c.k===4?1.15:c.t&&c.t.run?2.1:gr?1.1:2.2;c.a+=(Math.random()-.5)*dt*3;
+  else{const gr=c.k>=3,lim=gr?(c.t&&(c.t.run||c.t.hop)?8:6.2):10,spd=c.k===4?1.15:c.t&&c.t.run?2.1:c.t&&c.t.hop?1.7:gr?1.1:2.2;c.a+=(Math.random()-.5)*dt*3;
    const d=Math.hypot(c.pos.x,c.pos.z);if(d>lim){const toC=Math.atan2(-c.pos.z,-c.pos.x);c.a=angLerp(c.a,toC,dt*2)}
    c.pos.x+=Math.cos(c.a)*spd*c.sp*dt;c.pos.z+=Math.sin(c.a)*spd*c.sp*dt;
-   c.pos.y=c.k===4?0:c.k===3?c.base+(c.t&&c.t.run?Math.abs(Math.sin(tt*10))*.16:Math.abs(Math.sin(tt*6))*.07):2.6+Math.sin(tt*1.7)*.8}
+   c.pos.y=c.k===4?0:c.t&&c.t.hop?c.base+Math.max(0,Math.sin(tt*4.2))*.95:c.k===3?c.base+(c.t&&c.t.run?Math.abs(Math.sin(tt*10))*.16:Math.abs(Math.sin(tt*6))*.07):2.6+Math.sin(tt*1.7)*.8}
   if(c.mixer)c.mixer.update(dt);
   if(c.still)c.lift.rotation.z=Math.sin(tt*8)*.06;
   const vx=c.pos.x-c.prev.x,vz=c.pos.z-c.prev.z;
   if(vx*vx+vz*vz>1e-7)c.head=angLerp(c.head,Math.atan2(-vz,vx),Math.min(1,dt*5));
   c.grp.position.copy(c.pos);c.grp.rotation.y=c.head;
   if(c.k===0)c.grp.rotation.z=Math.sin(tt*.9)*.12;
+  if(c.t&&c.t.hop)c.grp.rotation.z=Math.sin(tt*4.2)>0?Math.cos(tt*4.2)*.28:0;
   const age=t-c.born,s=c.fresh&&age<1?1-Math.pow(1-age,3)*Math.cos(age*9)*.9:1;c.grp.scale.setScalar(Math.max(.01,s));
   c.sh.position.x=c.pos.x;c.sh.position.z=c.pos.z;const air=c.k===0||c.k===1;c.sh.scale.setScalar((air?.4:.7)*c.w/3.6);
   const ut=c.t&&c.t.run?tt*1.7:tt;c.mats.forEach(m=>{if(m.uniforms&&m.uniforms.uT)m.uniforms.uT.value=ut;else if(m.userData.uT)m.userData.uT.value=tt});
