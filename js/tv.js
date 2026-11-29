@@ -113,6 +113,9 @@ $('#full').onclick = function () {
   } catch (e) {}
 };
 $('#mode').onclick = function () { toast(cycleMode() + '!'); };
+function avLabel() { $('#avBtn').textContent = avOn() ? '프로필 끄기' : '프로필 켜기'; }
+avLabel();
+$('#avBtn').onclick = function () { toast(toggleAv() ? '프로필 사진 보여요' : '프로필 사진 숨겨요'); avLabel(); };
 $('#reset').onclick = function () { clearCrew(); toast('친구들이 집에 갔어요'); };
 $('#newCode').onclick = function () {
   room = Link.newCode(); try { localStorage.setItem('cw-room', room); } catch (e) {}

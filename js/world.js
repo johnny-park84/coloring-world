@@ -3,6 +3,10 @@ const IS_TV=/Web0S|WebOS|SmartTV|NetCast/i.test(navigator.userAgent);
 const HQ=/[?&]q=high/.test(location.search)||(!IS_TV&&!/[?&]q=lite/.test(location.search)),RSCALE=HQ?1:.62,FPS=HQ?60:30;
 /* TV: 3D 놀이 나라 */
 const KEY='coloring-world-tv-v1';
+/* 머리 위 프로필 사진 보이기 (TV 버튼으로 켜고 끄기, 기기에 기억) */
+let showAv=(()=>{try{return localStorage.getItem('cw-tv-av')!=='0'}catch(e){return true}})();
+function toggleAv(){showAv=!showAv;try{localStorage.setItem('cw-tv-av',showAv?'1':'0')}catch(e){}return showAv}
+function avOn(){return showAv}
 let MAXC=10,demo=false;
 try{MAXC=Math.max(1,Math.min(20,+localStorage.getItem('cw-max')||10))}catch(e){}let saved=[];
 try{saved=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){saved=[]}
@@ -258,7 +262,8 @@ function loop(){
   /* 크게 등장할 때 발이 땅속으로 들어가 잘리지 않게 그만큼 올려요 */
   const lift=(c.big||1)>1&&c.k!==0&&c.k!==1&&c.k!==4?c.base*((c.big||1)-1):0;
   c.grp.position.copy(c.pos);c.grp.position.y+=lift;c.grp.rotation.y=c.head;
-  if(c.avS){if(c.topY===undefined&&t-c.born>1.3){const b=new R.T.Box3().setFromObject(c.grp);c.topY=isFinite(b.max.y)?(b.max.y-c.grp.position.y)/(c.grp.scale.y||1):2;c.avS.visible=true}
+  if(c.avS){if(c.topY===undefined&&t-c.born>1.3){const b=new R.T.Box3().setFromObject(c.grp);c.topY=isFinite(b.max.y)?(b.max.y-c.grp.position.y)/(c.grp.scale.y||1):2}
+   c.avS.visible=showAv&&c.topY!==undefined;
    if(c.topY!==undefined){const bg=c.big||1;c.avS.position.set(c.pos.x,c.grp.position.y+(c.topY+.55)*bg+Math.sin(t*2+(c.off||0))*.06,c.pos.z);c.avS.scale.set(.95*Math.min(bg,1.4),.95*Math.min(bg,1.4),1)}}
   if(c.k===0)c.grp.rotation.z=Math.sin(tt*.9)*.12;
   if(c.hopNow)c.grp.rotation.z=c.rest>0?0:Math.sin(tt*4.2)>0?Math.cos(tt*4.2)*.28:0;
