@@ -67,6 +67,90 @@ function buildXmas(T, sc) {
   for (let i = 0; i < 300; i++) { const a = rnd() * PI * 2, d = rnd() * 22; place(glints, i, Math.cos(a) * d, .02, Math.sin(a) * d * .85 - 1, 1, 1, 1, -PI / 2, 0, 0); }
   root.add(glints);
 
+  /* 바닥 꾸미기: 눈 둔덕, 포인세티아 꽃밭, 작은 덤불, 꼬마 지팡이 사탕, 얼음 연못과 썰매, 가로등 */
+  function merge(list) {
+    let n = 0; const parts = list.map(function (q) { const x = q.index ? q.toNonIndexed() : q; n += x.attributes.position.count; return x; });
+    const arr = new Float32Array(n * 3); let o = 0;
+    parts.forEach(function (x) { arr.set(x.attributes.position.array, o); o += x.attributes.position.array.length; });
+    const out = new T.BufferGeometry(); out.setAttribute('position', new T.BufferAttribute(arr, 3)); out.computeVertexNormals(); return out;
+  }
+  const BN = 260, bump = new T.InstancedMesh(new T.SphereGeometry(1, 10, 6, 0, PI * 2, 0, PI / 2), L(0xffffff), BN);
+  for (let i = 0; i < BN; i++) {
+    const a = rnd() * PI * 2, d = 2 + rnd() * 22, s = .12 + rnd() * .32;
+    place(bump, i, Math.cos(a) * d, 0, Math.sin(a) * d * .85 - 1, s * (1.4 + rnd()), s * .35, s, 0, rnd() * PI, 0);
+    bump.setColorAt(i, C.setHex(rnd() < .5 ? 0xffffff : 0xe7eefc));
+  }
+  root.add(bump);
+  /* 포인세티아: 빨강, 하양, 분홍 */
+  const pl = [];
+  for (let k = 0; k < 6; k++) { const c = new T.CircleGeometry(.1, 8); c.scale(1.9, .62, 1); c.translate(.17, 0, 0); c.rotateZ(k * PI / 3); pl.push(c); }
+  for (let k = 0; k < 6; k++) { const c = new T.CircleGeometry(.07, 8); c.scale(1.6, .6, 1); c.translate(.11, 0, .003); c.rotateZ(k * PI / 3 + PI / 6); pl.push(c); }
+  const psG = merge(pl), pcG = new T.CircleGeometry(.045, 8); pcG.translate(0, 0, .006);
+  const leafG = new T.CircleGeometry(.1, 8); leafG.scale(2.2, .8, 1); leafG.translate(.2, 0, -.004);
+  const pspots = [];
+  for (let i = 0; i < 12; i++) {
+    const a = rnd() * PI * 2, d = 4 + rnd() * 16, cx = Math.cos(a) * d, cz = Math.sin(a) * d * .8 - 1, n = 10 + Math.floor(rnd() * 12), r = .7 + rnd();
+    const col = Math.floor(rnd() * 3);
+    for (let k = 0; k < n; k++) { const aa = rnd() * PI * 2, rr = Math.sqrt(rnd()) * r; pspots.push([cx + Math.cos(aa) * rr, cz + Math.sin(aa) * rr, rnd() < .8 ? col : Math.floor(rnd() * 3)]); }
+  }
+  for (let i = 0; i < 70; i++) { const a = rnd() * PI * 2, d = 3 + rnd() * 20; pspots.push([Math.cos(a) * d, Math.sin(a) * d * .85 - 1, rnd() < .7 ? 0 : Math.floor(rnd() * 3)]); }
+  const PSN = pspots.length, psCols = [0xe11d2a, 0xfafafa, 0xff7aa8];
+  const pHead = new T.InstancedMesh(psG, B(0xffffff, { side: T.DoubleSide }), PSN);
+  const pMid = new T.InstancedMesh(pcG, B(0xffd54a, { side: T.DoubleSide }), PSN);
+  const pLeaf = new T.InstancedMesh(leafG, B(0x1f7a3f, { side: T.DoubleSide }), PSN * 2);
+  pspots.forEach(function (f, i) {
+    const s = .9 + rnd() * .7, h = .12 * s, tilt = -PI / 2 + .45 + (rnd() - .5) * .3, spin = rnd() * PI;
+    place(pHead, i, f[0], h, f[1], s, s, s, tilt, 0, spin); pHead.setColorAt(i, C.setHex(psCols[f[2]]));
+    place(pMid, i, f[0], h + .004, f[1], s, s, s, tilt, 0, spin);
+    place(pLeaf, i * 2, f[0], h - .02, f[1], s, s, s, tilt, 0, spin + .5);
+    place(pLeaf, i * 2 + 1, f[0], h - .02, f[1], s, s, s, tilt, 0, spin + PI + .3);
+  });
+  root.add(pLeaf); root.add(pHead); root.add(pMid);
+  /* 눈 쌓인 작은 덤불 + 빨간 열매 */
+  const SHN = 26, shrub = new T.InstancedMesh(new T.IcosahedronGeometry(1, 0), new T.MeshLambertMaterial({ color: 0x2e7d4f, flatShading: true }), SHN);
+  const shSnow = new T.InstancedMesh(new T.SphereGeometry(1, 10, 6, 0, PI * 2, 0, PI / 2), L(0xffffff), SHN);
+  const berry = new T.InstancedMesh(new T.SphereGeometry(.07, 6, 5), B(0xe0102a), SHN * 4);
+  for (let i = 0; i < SHN; i++) {
+    const a = rnd() * PI * 2, d = 6 + rnd() * 16, x = Math.cos(a) * d, z = Math.sin(a) * d * .8 - 1, s = .35 + rnd() * .3;
+    place(shrub, i, x, s * .55, z, s * 1.2, s * .8, s, 0, rnd() * PI, 0);
+    place(shSnow, i, x, s * .95, z, s * .95, s * .4, s * .8, 0, rnd() * PI, 0);
+    for (let k = 0; k < 4; k++) { const aa = rnd() * PI * 2; place(berry, i * 4 + k, x + Math.cos(aa) * s * 1.05, s * (.4 + rnd() * .4), z + Math.sin(aa) * s * .9, 1, 1, 1); }
+  }
+  root.add(shrub); root.add(shSnow); root.add(berry);
+  /* 꼬마 지팡이 사탕 */
+  const minis = [];
+  for (let i = 0; i < 12; i++) { const a = rnd() * PI * 2, d = 5 + rnd() * 15; minis.push([Math.cos(a) * d, Math.sin(a) * d * .8 - 1, .2 + rnd() * .1, rnd() * PI]); }
+  /* 얼음 연못과 빨간 썰매 */
+  const pond = new T.Mesh(new T.CircleGeometry(2.6, 40), new T.MeshLambertMaterial({ color: 0xa9d8f5, emissive: 0x1d4f73, emissiveIntensity: .25 }));
+  pond.rotation.x = -PI / 2; pond.scale.set(1.35, 1, 1); pond.position.set(8.2, .015, 7.6); root.add(pond);
+  const shine = new T.Mesh(new T.CircleGeometry(.5, 16), B(0xffffff, { transparent: true, opacity: .55 }));
+  shine.rotation.x = -PI / 2; shine.scale.set(2.2, .35, 1); shine.position.set(7.4, .02, 6.9); root.add(shine);
+  const rim = new T.InstancedMesh(new T.SphereGeometry(1, 10, 6, 0, PI * 2, 0, PI / 2), L(0xffffff), 18);
+  for (let i = 0; i < 18; i++) { const a = i / 18 * PI * 2; place(rim, i, 8.2 + Math.cos(a) * 2.6 * 1.35, 0, 7.6 + Math.sin(a) * 2.6, .45 + rnd() * .2, .2, .35, 0, -a, 0); }
+  root.add(rim);
+  const sled = new T.Group(); sled.position.set(-8.4, 0, 7.4); sled.rotation.y = .5; sled.scale.set(1.3, 1.3, 1.3); root.add(sled);
+  [[0, .32, 0, 1.4, .1, .7, 0xd32f2f], [-.6, .5, 0, .12, .35, .7, 0xd32f2f], [0, .12, .3, 1.5, .06, .06, 0xffc107], [0, .12, -.3, 1.5, .06, .06, 0xffc107],
+    [-.4, .2, .3, .06, .2, .06, 0xffc107], [.4, .2, .3, .06, .2, .06, 0xffc107], [-.4, .2, -.3, .06, .2, .06, 0xffc107], [.4, .2, -.3, .06, .2, .06, 0xffc107]].forEach(function (q) {
+    const m = new T.Mesh(new T.BoxGeometry(q[3], q[4], q[5]), L(q[6])); m.position.set(q[0], q[1], q[2]); sled.add(m);
+  });
+  const sc1 = new T.Mesh(new T.TorusGeometry(.16, .035, 6, 10, PI), L(0xffc107)); sc1.position.set(.75, .28, .3); sc1.rotation.z = -PI / 2; sled.add(sc1);
+  const sc2 = sc1.clone(); sc2.position.z = -.3; sled.add(sc2);
+  const gbox = new T.Mesh(new T.BoxGeometry(.45, .4, .45), L(0x43a047)); gbox.position.set(.15, .57, 0); gbox.rotation.y = .4; sled.add(gbox);
+  /* 앞쪽 양옆 가로등 */
+  const lamps = [[-11.2, 3.2], [11.6, 2.4]], lampGlow = [];
+  lamps.forEach(function (p) {
+    const post = new T.Mesh(new T.CylinderGeometry(.09, .13, 3.4, 8), L(0x263238)); post.position.set(p[0], 1.7, p[1]); root.add(post);
+    const head2 = new T.Mesh(new T.BoxGeometry(.5, .6, .5), B(0xfff1b8)); head2.position.set(p[0], 3.6, p[1]); root.add(head2);
+    const roof = new T.Mesh(new T.ConeGeometry(.45, .35, 4), L(0x263238)); roof.position.set(p[0], 4.07, p[1]); roof.rotation.y = PI / 4; root.add(roof);
+    const capS = new T.Mesh(new T.ConeGeometry(.42, .18, 4), L(0xffffff)); capS.position.set(p[0], 4.2, p[1]); capS.rotation.y = PI / 4; root.add(capS);
+    const wr = new T.Mesh(new T.TorusGeometry(.28, .09, 6, 14), L(0x1f7a3f)); wr.position.set(p[0], 2.5, p[1] + .14); root.add(wr);
+    const bw = new T.Mesh(new T.SphereGeometry(.09, 6, 5), B(0xe53935)); bw.position.set(p[0], 2.23, p[1] + .2); root.add(bw);
+    const gl = new T.Sprite(new T.SpriteMaterial({ map: dotTex(), color: 0xffd98a, transparent: true, opacity: .7, depthWrite: false, blending: T.AdditiveBlending }));
+    gl.position.set(p[0], 3.6, p[1]); gl.scale.set(2.6, 2.6, 1); root.add(gl); lampGlow.push(gl);
+    const pool = new T.Mesh(new T.CircleGeometry(1.8, 24), B(0xfff3c4, { transparent: true, opacity: .45, depthWrite: false }));
+    pool.rotation.x = -PI / 2; pool.position.set(p[0], .02, p[1]); root.add(pool);
+  });
+
   /* 전나무: 원뿔 세 층 + 눈 모자 + 장식 공 + 꼭대기 별 */
   const coneG = new T.ConeGeometry(1, 1, 9); coneG.translate(0, .5, 0);
   const trees = [];
@@ -174,6 +258,9 @@ function buildXmas(T, sc) {
   const hook = new T.InstancedMesh(hookG, caneM, poleN);
   poles.forEach(function (p, i) { place(pole, i, p[0], 2, p[1], 1, 1, 1); place(hook, i, p[0], 4, p[1], 1, 1, 1, 0, rnd() * PI, 0); });
   root.add(pole); root.add(hook);
+  const mpole = new T.InstancedMesh(new T.CylinderGeometry(.11, .11, 4, 8), caneM, minis.length), mhook = new T.InstancedMesh(hookG, caneM, minis.length);
+  minis.forEach(function (m, i) { place(mpole, i, m[0], 2 * m[2], m[1], m[2], m[2], m[2]); place(mhook, i, m[0], 4 * m[2], m[1], m[2], m[2], m[2], 0, m[3], 0); });
+  root.add(mpole); root.add(mhook);
   const bulbs = [];
   for (let i = 0; i < poleN - 1; i++) {
     const a = poles[i], b = poles[i + 1];
@@ -290,7 +377,7 @@ function buildXmas(T, sc) {
   root.add(conf);
   let ci = 0, wasLive = false, fr = 0, clock = 0;
 
-  [glints, trunk, cone, cap, ball, topStar, sbulb, box, rib, sb, coal, nose, hat, brim, scarf, pole, hook, bulb, bpole, bhook, conf].forEach(function (m) {
+  [bump, pHead, pMid, pLeaf, shrub, shSnow, berry, rim, mpole, mhook, glints, trunk, cone, cap, ball, topStar, sbulb, box, rib, sb, coal, nose, hat, brim, scarf, pole, hook, bulb, bpole, bhook, conf].forEach(function (m) {
     m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true;
   });
 
@@ -315,6 +402,7 @@ function buildXmas(T, sc) {
         sbulb.instanceColor.needsUpdate = true;
       }
       bigGlow.material.opacity = .65 + .25 * Math.sin(t * 2.2);
+      for (let i = 0; i < lampGlow.length; i++) lampGlow[i].material.opacity = .6 + .1 * Math.sin(t * 3 + i);
       /* 산타 비행: 가끔 하늘을 가로질러요 */
       if (flyT < 0 && clock > nextFly) { flyT = 0; santa.visible = true; dir = -dir; santa.rotation.y = dir > 0 ? 0 : PI; }
       if (flyT >= 0) {

@@ -293,9 +293,11 @@ function rememberCrew(t,comp,glit,av){
 /* TV 배경: 버튼을 누를 때마다 차례로 바뀌고, 마지막 배경을 기억해요 */
 const THEMES=[{id:'party',name:'벚꽃 파티',build:buildParty},{id:'xmas',name:'크리스마스',build:buildXmas}];
 let themeI=(()=>{try{const i=THEMES.findIndex(x=>x.id===localStorage.getItem('cw-tv-theme'));return i<0?0:i}catch(e){return 0}})();
+function themeId(){return THEMES[themeI].id}
 function cycleTheme(){
  themeI=(themeI+1)%THEMES.length;try{localStorage.setItem('cw-tv-theme',THEMES[themeI].id)}catch(e){}
  if(R){R.env.dispose();R.env=THEMES[themeI].build(R.T,R.sc)}
+ if(window.Music)Music.setTheme(THEMES[themeI].id);
  return THEMES[themeI].name;
 }
 function clearCrew(){pending.splice(0);crew.splice(0).forEach(removeC);saved=[];persist();demo=false}

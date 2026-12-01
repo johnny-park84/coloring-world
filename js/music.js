@@ -4,7 +4,7 @@
 var Music = (function () {
   var ctx = null, master = null, timer = null, step = 0, nextT = 0, on = true, started = false;
   try { on = localStorage.getItem('cw-music') !== '0'; } catch (e) {}
-  var BPM = 104, EIGHTH = 60 / BPM / 2, VOL = 0.4;
+  var BPM = 104, EIGHTH = 60 / BPM / 2, VOL = 0.4, JINGLE = false;
   /* 밝은 코드 진행 C - F - G - C - Am - F - G - C, 통통 튀는 멜로디 8마디 (직접 만든 곡) */
   var CHORDS = [[60, 64, 67], [53, 57, 60], [55, 59, 62], [60, 64, 67], [57, 60, 64], [53, 57, 60], [55, 59, 62], [60, 64, 67]];
   var MEL = [
@@ -17,6 +17,26 @@ var Music = (function () {
     79, 0, 74, 0, 71, 74, 79, 0,
     84, 0, 79, 0, 72, 0, 0, 0
   ];
+  /* 크리스마스: 징글벨 (작자 1857년, 저작권 없는 옛 노래) + 썰매 방울 소리 */
+  var G = [55, 59, 62], Cc = [52, 55, 60], A7 = [57, 61, 67], D7 = [54, 57, 60];
+  var X_CHORDS = [G, G, G, G, Cc, G, A7, D7, G, G, G, G, Cc, G, D7, G];
+  var J1 = [71, 0, 71, 0, 71, 0, 0, 0, 71, 0, 71, 0, 71, 0, 0, 0, 71, 0, 74, 0, 67, 0, 0, 69, 71, 0, 0, 0, 0, 0, 0, 0];
+  var X_MEL = [].concat(J1,
+    [72, 0, 72, 0, 72, 0, 0, 72, 72, 0, 71, 0, 71, 0, 71, 71, 71, 0, 69, 0, 69, 0, 71, 0, 69, 0, 0, 0, 74, 0, 0, 0],
+    J1,
+    [72, 0, 72, 0, 72, 0, 0, 72, 72, 0, 71, 0, 71, 0, 71, 71, 74, 0, 74, 0, 72, 0, 69, 0, 67, 0, 0, 0, 0, 0, 0, 0]
+  ).map(function (n) { return n ? n + 12 : 0; });
+  var TUNES = {
+    party: { bpm: 104, chords: CHORDS, mel: MEL, jingle: false },
+    xmas: { bpm: 118, chords: X_CHORDS, mel: X_MEL, jingle: true }
+  };
+  var cur = TUNES.party;
+  function setTheme(id) {
+    var t = TUNES[id] || TUNES.party; if (t === cur) return;
+    cur = t; BPM = t.bpm; EIGHTH = 60 / BPM / 2; CHORDS_NOW = t.chords; MEL_NOW = t.mel; JINGLE = t.jingle; step = 0;
+    if (ctx) nextT = Math.max(nextT, ctx.currentTime + 0.25);
+  }
+  var CHORDS_NOW = CHORDS, MEL_NOW = MEL;
   var noiseBuf = null;
   function hz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
 
@@ -57,18 +77,19 @@ var Music = (function () {
     src.connect(f); f.connect(g); g.connect(master); src.start(t);
   }
   function play(s, t) {
-    var bar = Math.floor(s / 8), ch = CHORDS[bar % CHORDS.length];
+    var bar = Math.floor(s / 8), ch = CHORDS_NOW[bar % CHORDS_NOW.length];
     if (s % 8 === 0) pad(t, ch, EIGHTH * 8);
     if (s % 4 === 0) bell(t, ch[0] - 12, 0.07, 0.5);          /* 쿵 */
     if (s % 4 === 2) bell(t, ch[2] - 12, 0.05, 0.35);         /* 짝 */
-    if (s % 2 === 1) tick(t, 0.05);                            /* 찰랑 */
-    if (MEL[s]) bell(t, MEL[s], 0.09, 0.75);
+    if (!JINGLE && s % 2 === 1) tick(t, 0.05);                 /* 찰랑 */
+    if (MEL_NOW[s]) bell(t, MEL_NOW[s], 0.09, 0.75);
+    if (JINGLE) { tick(t, 0.07); if (s % 2 === 0) tick(t + EIGHTH * 0.33, 0.05); if (s % 4 === 0) tick(t + EIGHTH * 0.66, 0.04); }
   }
   function schedule() {
     if (!ctx) return;
     while (nextT < ctx.currentTime + 0.35) {
       play(step, nextT);
-      nextT += EIGHTH; step = (step + 1) % MEL.length;
+      nextT += EIGHTH; step = (step + 1) % MEL_NOW.length;
     }
   }
   function ensure() {
@@ -101,5 +122,5 @@ var Music = (function () {
     var t = ctx.currentTime + 0.02, notes = [84, 88, 91, 96, 100];
     for (var i = 0; i < notes.length; i++) bell(t + i * 0.07, notes[i], 0.07, 0.9);
   }
-  return { start: start, toggle: function () { return setOn(!on); }, isOn: function () { return on; }, chime: chime };
+  return { setTheme: setTheme, start: start, toggle: function () { return setOn(!on); }, isOn: function () { return on; }, chime: chime };
 })();

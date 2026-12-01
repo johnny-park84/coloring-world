@@ -135,8 +135,10 @@ document.addEventListener('keydown', tvAutoFull);
 
 /* 배경음악: 바로 켜 보고, 막히면 리모컨을 처음 누를 때 켜져요 */
 function musicLabel() { $('#music').textContent = Music.isOn() ? '음악 끄기' : '음악 켜기'; }
+Music.setTheme(themeId());
 if (Music.isOn()) Music.start();
-function musicKick() { if (Music.isOn()) Music.start(); }
+function musicKick() { Music.setTheme(themeId());
+if (Music.isOn()) Music.start(); }
 document.addEventListener('click', musicKick);
 document.addEventListener('keydown', musicKick);
 $('#music').onclick = function () { Music.toggle(); musicLabel(); };
