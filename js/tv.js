@@ -80,7 +80,7 @@ function onMsg(m) {
   else if (m.type === 'config') { toast('친구 ' + MAXC + '마리까지 함께 놀아요'); }
   else if (m.type === 'draw') { if (worldReady) receive(m); else queue.push(m); }
   else if (m.type === 'clear') { clearCrew(); toast('친구들이 집에 갔어요'); }
-  else if (m.type === 'mode') { toast(cycleMode() + '!'); }
+  else if (m.type === 'mode') { toast(cycleTheme() + '!'); }
   else if (m.type === 'music') { toast(Music.toggle() ? '음악 켜요 ♪' : '음악 꺼요'); musicLabel(); }
 }
 
@@ -112,7 +112,7 @@ $('#full').onclick = function () {
     else (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
   } catch (e) {}
 };
-$('#mode').onclick = function () { toast(cycleMode() + '!'); };
+$('#mode').onclick = function () { toast(cycleTheme() + '!'); };
 function avLabel() { $('#avBtn').textContent = avOn() ? '프로필 끄기' : '프로필 켜기'; }
 avLabel();
 $('#avBtn').onclick = function () { toast(toggleAv() ? '프로필 사진 보여요' : '프로필 사진 숨겨요'); avLabel(); };

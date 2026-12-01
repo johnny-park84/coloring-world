@@ -44,7 +44,7 @@ function initWorld(){
  const ren=new T.WebGLRenderer({canvas:cv,antialias:HQ,powerPreference:'high-performance'});ren.setPixelRatio(1);
  const sc=new T.Scene();
  const cam=new T.PerspectiveCamera(45,1,.1,200);
- const env=buildParty(T,sc);
+ const env=THEMES[themeI].build(T,sc);
  const shadowM=new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.18,depthWrite:false});
  const shadowG=new T.CircleGeometry(1.4,24);
  R={T,ren,sc,cam,env,shadowM,shadowG,clock:new T.Clock()};
@@ -55,7 +55,7 @@ function initWorld(){
  loop();return true;
 }
 
-let MODE='flat';const MODES={flat:'그림 인형',inflate:'풍선 입체',parts:'부품 조립'};
+let MODE='flat';
 const RK=[.55,.1,.55,.5];
 function chamfer(d,nx,ny){const sx=nx-1,sy=ny-1,q=Math.SQRT2;
  for(let iy=0;iy<ny;iy++)for(let ix=0;ix<nx;ix++){const i=iy*nx+ix;if(!d[i])continue;let v=d[i];
@@ -290,10 +290,13 @@ function rememberCrew(t,comp,glit,av){
  if(glit){const g=document.createElement('canvas');g.width=400;g.height=300;g.getContext('2d').drawImage(glit,0,0,400,300);e.glit=g.toDataURL('image/jpeg',.8)}
  if(av)e.av=av;saved.push(e);saved=saved.slice(-MAXC);persist();
 }
-function cycleMode(){
- const ks=Object.keys(MODES);MODE=ks[(ks.indexOf(MODE)+1)%ks.length];
- const list=crew.splice(0);list.forEach(c=>{removeC(c);addCreature(c.t,c.img,true,c.glit,c.av)});
- return MODES[MODE];
+/* TV 배경: 버튼을 누를 때마다 차례로 바뀌고, 마지막 배경을 기억해요 */
+const THEMES=[{id:'party',name:'벚꽃 파티',build:buildParty},{id:'xmas',name:'크리스마스',build:buildXmas}];
+let themeI=(()=>{try{const i=THEMES.findIndex(x=>x.id===localStorage.getItem('cw-tv-theme'));return i<0?0:i}catch(e){return 0}})();
+function cycleTheme(){
+ themeI=(themeI+1)%THEMES.length;try{localStorage.setItem('cw-tv-theme',THEMES[themeI].id)}catch(e){}
+ if(R){R.env.dispose();R.env=THEMES[themeI].build(R.T,R.sc)}
+ return THEMES[themeI].name;
 }
 function clearCrew(){pending.splice(0);crew.splice(0).forEach(removeC);saved=[];persist();demo=false}
 /* 처음 보여 준 예시 친구들은 진짜 그림이 오면 집에 가요 */
