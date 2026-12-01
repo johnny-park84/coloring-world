@@ -324,6 +324,7 @@ function paintStep(a,b){
  else if(t==='water')water(a,b);
  else if(t==='glitter')glitterStroke(a,b);
  else if(t==='pattern')line(gX,a,b,gX.createPattern(tile(PATS[patI][0],colAt(dist)),'repeat'),34);
+ else if(t==='polka')line(gX,a,b,gX.createPattern(tile('dots',colAt(dist)),'repeat'),34);
  dist+=Math.hypot(b[0]-a[0],b[1]-a[1]);
 }
 function clipTo(src,dstC,dstX){if(!region)return src;dstX.globalCompositeOperation='copy';dstX.drawImage(src,0,0);dstX.globalCompositeOperation='destination-in';dstX.drawImage(region,0,0);dstX.globalCompositeOperation='source-over';return dstC}
