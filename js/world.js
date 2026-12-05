@@ -291,7 +291,8 @@ function rememberCrew(t,comp,glit,av){
  if(av)e.av=av;saved.push(e);saved=saved.slice(-MAXC);persist();
 }
 /* TV 배경: 버튼을 누를 때마다 차례로 바뀌고, 마지막 배경을 기억해요 */
-const THEMES=[{id:'party',name:'벚꽃 파티',build:buildParty},{id:'xmas',name:'크리스마스',build:buildXmas}];
+const THEMES=[['party','벚꽃 파티','buildParty'],['xmas','크리스마스','buildXmas'],['sea','바닷속 나라','buildSea'],['space','우주 여행','buildSpace'],['seol','설날 한옥 마을','buildSeol'],['dino','공룡 정글','buildDino'],['park','놀이공원','buildPark']]
+ .filter(x=>typeof window[x[2]]==='function').map(x=>({id:x[0],name:x[1],build:window[x[2]]}));
 let themeI=(()=>{try{const i=THEMES.findIndex(x=>x.id===localStorage.getItem('cw-tv-theme'));return i<0?0:i}catch(e){return 0}})();
 function themeId(){return THEMES[themeI].id}
 function cycleTheme(){

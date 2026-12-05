@@ -3,6 +3,15 @@
 const COLORS=['#ff3b30','#ff9500','#ffd60a','#a3e635','#22c55e','#5eead4','#38bdf8','#2563eb','#3730a3','#a855f7','#f472b6','#fbcfe8','#fdba74','#c4b5fd','#92400e','#eab308','#9ca3af','#1f2937','#ffffff','rainbow'];
 const STAMPS_BASE=[['star','별'],['heart','하트'],['dot','물방울'],['flower','꽃'],['moon','달'],['sparkle','반짝'],['note','음표'],['clover','네잎클로버'],['rainbow','무지개']];
 const STAMPS_XMAS=[['snowflake','눈송이'],['xtree','트리'],['bell','종'],['holly','호랑가시'],['cane','지팡이 사탕'],['ornament','장식 공'],['mitten','벙어리장갑'],['xgift','선물'],['star','별']];
+const THEME_SETS={
+ base:{name:'기본',stamps:STAMPS_BASE},
+ xmas:{name:'크리스마스',stamps:STAMPS_XMAS},
+ sea:{name:'바닷속',stamps:[['bubble','물방울'],['fishS','물고기'],['shellS','조개'],['seastar','불가사리'],['wave','파도'],['jellyS','해파리'],['coral','산호'],['anchorS','닻'],['whaleS','고래']]},
+ space:{name:'우주',stamps:[['planet','행성'],['rocketS','로켓'],['comet','별똥별'],['ufoS','비행접시'],['moon','달'],['star','별'],['satS','인공위성'],['alienS','외계인'],['sparkle','반짝']]},
+ seol:{name:'설날',stamps:[['pouchS','복주머니'],['kiteS','방패연'],['fanS','부채'],['plum','매화'],['coin','엽전'],['yut','윷'],['lanternS','청사초롱'],['cloudS','구름무늬'],['bokS','복']]},
+ dino:{name:'공룡',stamps:[['footS','발자국'],['boneS','뼈다귀'],['eggS','공룡알'],['leafS','나뭇잎'],['volcanoS','화산'],['dinoS','공룡'],['fernS','고사리'],['palmS','야자수'],['ammo','암모나이트']]},
+ park:{name:'놀이공원',stamps:[['balloonS','풍선'],['ticketS','티켓'],['iceS','아이스크림'],['cottonS','솜사탕'],['pennant','깃발'],['lolli','막대사탕'],['wheelS','대관람차'],['fireS','불꽃'],['popcorn','팝콘']]}
+};
 let STAMPS=STAMPS_BASE;
 const st={tool:'crayon',color:'#ff3b30',stamp:null,tpl:null};
 const cP=$('#cPaint'),cL=$('#cLine'),pctx=cP.getContext('2d'),lctx=cL.getContext('2d');
@@ -38,7 +47,7 @@ window.addEventListener('pointermove',e=>{if(!dragC)return;const d=e.clientX-dra
 window.addEventListener('pointerup',()=>{if(!dragC)return;const c=dragC;dragC=null;c.classList.remove('grab');if(!dragged)return;dragged=false;justDragged=true;setTimeout(()=>{justDragged=false},0)});
 
 function openTpl(t){
- if(!t)return;st.tpl=t;$('#tplName').textContent=t.name;{const pa=$('#paintAv');if(st.user){pa.src=st.user.img;pa.classList.remove('hidden')}else pa.classList.add('hidden')}
+ if(!t)return;st.tpl=t;$('#tplName').textContent=t.name;paintAvShow();
  lctx.clearRect(0,0,W,H);drawLines(lctx,t,7);labels=null;clearRegions();
  pctx.clearRect(0,0,W,H);glX.clearRect(0,0,W,H);stX.clearRect(0,0,W,H);glPts=[];
  const w=work[t.id];if(w){pctx.putImageData(w.p,0,0);glX.putImageData(w.g,0,0);stX.putImageData(w.s,0,0);glPts=w.pts.slice()}
@@ -84,33 +93,53 @@ $('#stamps').onclick=e=>{const b=e.target.closest('.stamp');if(b)choose('stamp',
 /* 스티커: 어디에나 어울리는 장식, 끌어서 원하는 곳에 놓아요 */
 const STICKERS_BASE=[['crown','왕관'],['hat','꼬깔모자'],['tophat','실크햇'],['bow','리본'],['bigstar','별'],['wand','마법봉'],['balloon','풍선'],['gift','선물상자'],['umbrella','우산'],['wingL','왼쪽 날개'],['wingR','오른쪽 날개'],['cloudbow','구름 무지개']];
 const STICKERS_XMAS=[['santahat','산타 모자'],['antlers','루돌프 뿔'],['rednose','루돌프 코'],['ctree','크리스마스 트리'],['snowman','눈사람'],['candycane','지팡이 사탕'],['bells','종'],['stocking','양말'],['wreath','리스'],['gingerman','진저브레드'],['gift','선물상자'],['bigstar','별']];
+THEME_SETS.base.stickers=STICKERS_BASE;THEME_SETS.xmas.stickers=STICKERS_XMAS;
+THEME_SETS.sea.stickers=[['goggles','물안경'],['divehelm','잠수 헬멧'],['pearl','진주 조개'],['crab','꽃게'],['octopus','문어'],['jelly','해파리'],['starfish','불가사리'],['tfish','열대어'],['seaweed','미역'],['bubbles','물방울'],['anchor','닻'],['sailor','선원 모자']];
+THEME_SETS.space.stickers=[['astro','우주인 헬멧'],['antennae','더듬이'],['rocket','로켓'],['saturn','토성'],['ufo','비행접시'],['moonface','초승달'],['comet2','별똥별'],['satellite','인공위성'],['earth','지구'],['alien','외계인'],['bigstar','별'],['constel','별자리']];
+THEME_SETS.seol.stickers=[['bokgeon','복건'],['jokduri','족두리'],['gat','갓'],['norigae','노리개'],['bokpouch','복주머니'],['kkotsin','꽃신'],['saekdong','색동'],['buchae','부채'],['yeon','방패연'],['yutset','윷'],['chorong','청사초롱'],['tteokguk','떡국']];
+THEME_SETS.dino.stickers=[['hornband','공룡 뿔'],['spikes','등 가시'],['explorer','탐험가 모자'],['eggbaby','아기 공룡'],['bone','뼈다귀'],['leafcrown','나뭇잎 왕관'],['volcano','화산'],['footprint','발자국'],['ptero','익룡'],['magnifier','돋보기'],['palm','야자수'],['trex','티라노']];
+THEME_SETS.park.stickers=[['starband','별 머리띠'],['cotton','솜사탕'],['ticket','티켓'],['icecream','아이스크림'],['balloons','풍선 다발'],['popcorn','팝콘'],['pinwheel','바람개비'],['lollipop','막대사탕'],['starglasses','별 안경'],['hotair','열기구'],['ferris','대관람차'],['flagline','깃발 줄']];
 let STICKERS=STICKERS_BASE;
 /* 스티커마다 붙는 크기 */
-const STK_SIZE={wingL:1.7,wingR:1.7,cloudbow:1.6,umbrella:1.25,antlers:1.35,ctree:1.25,snowman:1.25,wreath:1.1,candycane:1.1,gingerman:1.1};
+const STK_SIZE={wingL:1.7,wingR:1.7,cloudbow:1.6,umbrella:1.25,antlers:1.35,ctree:1.25,snowman:1.25,wreath:1.1,candycane:1.1,gingerman:1.1,goggles:1.2,antennae:1.3,hornband:1.3,spikes:1.4,starband:1.3,leafcrown:1.3,saekdong:1.2,flagline:1.4,seaweed:1.2,ferris:1.2,buchae:1.15};
 $('#stickers').onclick=e=>{const b=e.target.closest('.stamp');if(b)choose('sticker',b.dataset.k)};
 function drawStampButtons(){
  document.querySelectorAll('#stamps .stamp').forEach((b,i)=>{const x=b.firstChild.getContext('2d');x.clearRect(0,0,96,96);stampAt(x,b.dataset.s,48,48,30,isRB()?hsl2hex((i*40)%360,90,56):st.color,0,0)});
  document.querySelectorAll('#stickers .stamp').forEach((b,i)=>{const x=b.firstChild.getContext('2d');x.clearRect(0,0,96,96);sticker(x,b.dataset.k,48,48,34,isRB()?hsl2hex((i*40+200)%360,90,56):st.color)});
 }
-/* 테마: 기본 / 크리스마스. 도장, 스티커, 화면 색이 함께 바뀌고 기기에 기억해요 */
-let theme='base';try{theme=localStorage.getItem('cw-theme')==='xmas'?'xmas':'base'}catch(e){}
+/* 테마: 기본, 크리스마스, 바닷속, 우주, 설날, 공룡, 놀이공원. 도장, 스티커, 화면 색이 함께 바뀌고 이 기기에만 기억해요.
+   이미 붙인 스티커와 찍은 도장은 그림에 그대로 남아요. */
+const THEME_FX={xmas:'snow',sea:'bubble',space:'twinkle',seol:'petal',dino:'leaf',park:'confetti'};
+let theme='base';try{const v=localStorage.getItem('cw-theme');if(THEME_SETS[v])theme=v}catch(e){}
 function applyTheme(){
- const x=theme==='xmas';document.documentElement.classList.toggle('xmas',x);
- STAMPS=x?STAMPS_XMAS:STAMPS_BASE;STICKERS=x?STICKERS_XMAS:STICKERS_BASE;
+ const set=THEME_SETS[theme]||THEME_SETS.base;
+ Object.keys(THEME_SETS).forEach(k=>document.documentElement.classList.toggle(k,k===theme&&k!=='base'));
+ STAMPS=set.stamps;STICKERS=set.stickers;
  $('#stamps').innerHTML=STAMPS.map(([k,n])=>`<button class="stamp" data-s="${k}" aria-label="${n}"><canvas width="96" height="96"></canvas></button>`).join('');
  $('#stickers').innerHTML=STICKERS.map(([k,n])=>`<button class="stamp" data-k="${k}" aria-label="${n}"><canvas width="96" height="96"></canvas></button>`).join('');
  if(st.mode==='stamp'&&!STAMPS.some(q=>q[0]===st.stamp)||st.mode==='sticker'&&!STICKERS.some(q=>q[0]===st.sticker))choose('tool',st.tool||'crayon');
  else choose(st.mode,st.mode==='stamp'?st.stamp:st.mode==='sticker'?st.sticker:st.tool);
- $('#themeTxt').textContent=x?'기본 테마':'크리스마스';
+ $('#themeTxt').textContent=set.name+' 테마';
  drawStampButtons();
- let sn=$('#snow');
- if(x&&!sn){sn=document.createElement('div');sn.id='snow';sn.setAttribute('aria-hidden','true');
-  for(let i=0;i<26;i++){const f=document.createElement('i');const sz=6+Math.random()*10;
-   f.style.cssText=`left:${Math.random()*100}%;width:${sz}px;height:${sz}px;animation-duration:${7+Math.random()*7}s,${2.5+Math.random()*2}s;animation-delay:${-Math.random()*14}s,${-Math.random()*3}s;opacity:${.45+Math.random()*.45}`;sn.appendChild(f)}
-  document.body.prepend(sn)}
- if(sn)sn.classList.toggle('hidden',!x);
+ let fx=$('#snow');if(fx)fx.remove();
+ const kind=THEME_FX[theme];
+ if(kind){fx=document.createElement('div');fx.id='snow';fx.className='fx-'+kind;fx.setAttribute('aria-hidden','true');
+  for(let i=0;i<24;i++){const f=document.createElement('i');const sz=kind==='twinkle'?4+Math.random()*6:6+Math.random()*10;
+   f.style.cssText=`left:${Math.random()*100}%;${kind==='twinkle'?`top:${Math.random()*100}%;`:''}width:${sz}px;height:${sz}px;animation-duration:${7+Math.random()*7}s,${2.5+Math.random()*2}s;animation-delay:${-Math.random()*14}s,${-Math.random()*3}s;opacity:${.45+Math.random()*.45}`;
+   if(kind==='confetti'||kind==='leaf')f.style.background=['#f472b6','#60a5fa','#facc15','#34d399','#a78bfa'][i%5];
+   if(kind==='leaf')f.style.background=['#4ade80','#22c55e','#a3e635','#facc15'][i%4];
+   fx.appendChild(f)}
+  document.body.prepend(fx)}
 }
-$('#themeBtn').onclick=()=>{theme=theme==='xmas'?'base':'xmas';try{localStorage.setItem('cw-theme',theme)}catch(e){}applyTheme();toast(theme==='xmas'?'메리 크리스마스!':'기본 테마')};
+function openThemes(){
+ $('#themeGrid').innerHTML=Object.keys(THEME_SETS).map(k=>{const set=THEME_SETS[k];return `<button class="tcho${k===theme?' on':''}" data-th="${k}"><span class="tsw tsw-${k}"><canvas width="120" height="120"></canvas></span><b>${set.name}</b></button>`}).join('');
+ document.querySelectorAll('#themeGrid .tcho').forEach(b=>{const k=b.dataset.th,set=THEME_SETS[k],x=b.querySelector('canvas').getContext('2d');sticker(x,{base:'crown',xmas:'santahat',sea:'octopus',space:'rocket',seol:'bokpouch',dino:'trex',park:'balloons'}[k],60,62,40,'#f472b6')});
+ $('#themeDlg').classList.remove('hidden');
+}
+$('#themeGrid').onclick=e=>{const b=e.target.closest('.tcho');if(!b)return;theme=b.dataset.th;try{localStorage.setItem('cw-theme',theme)}catch(e){}applyTheme();$('#themeDlg').classList.add('hidden');toast(THEME_SETS[theme].name+' 테마')};
+$('#themeClose').onclick=()=>$('#themeDlg').classList.add('hidden');
+$('#themeDlg').onclick=e=>{if(e.target.id==='themeDlg')$('#themeDlg').classList.add('hidden')};
+$('#themeBtn').onclick=openThemes;
 
 function lighten(hex,k){const n=parseInt(hex.slice(1),16),f=v=>Math.round(v+(255-v)*k);return `rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`}
 function shape(x,kind,s,color){
@@ -151,6 +180,7 @@ function shape(x,kind,s,color){
   x.fillStyle=color==='#ffffff'?'#e5e7eb':'#ffffff';x.beginPath();x.roundRect?x.roundRect(-s*.55,s*.3,s*1.05,s*.42,s*.12):x.rect(-s*.55,s*.3,s*1.05,s*.42);x.fill()}
  else if(kind==='xgift'){x.fillRect(-s*.7,-s*.3,s*1.4,s*1.1);x.strokeStyle=color;x.lineWidth=s*.16;x.lineCap='round';x.beginPath();x.moveTo(0,-s*.34);x.quadraticCurveTo(-s*.62,-s*.98,-s*.46,-s*.4);x.moveTo(0,-s*.34);x.quadraticCurveTo(s*.62,-s*.98,s*.46,-s*.4);x.stroke();
   const w=color==='#ffffff'?'#e53935':'#ffffff';x.fillStyle=w;x.fillRect(-s*.11,-s*.3,s*.22,s*1.1);x.fillRect(-s*.7,s*.1,s*1.4,s*.2)}
+ else if(typeof extShape==='function'&&extShape(x,kind,s,color)){}
 }
 function stampAt(ctx,kind,px,py,s,color,rot,shadow){
  ctx.save();ctx.translate(px,py);ctx.rotate(rot);
@@ -242,6 +272,7 @@ function sticker(ctx,kind,px,py,R,color){
   x.lineTo(.3,-.05);x.lineTo(.72,-.06);x.arc(.72,-.18,.12,Math.PI/2,-Math.PI/2,true);x.lineTo(.22,-.35);x.closePath();x.fill();x.stroke();
   x.strokeStyle='#fff';x.lineWidth=.05;x.beginPath();x.moveTo(-.68,-.24);x.lineTo(-.6,-.12);x.moveTo(.68,-.24);x.lineTo(.6,-.12);x.moveTo(-.36,.66);x.lineTo(-.24,.7);x.moveTo(.36,.66);x.lineTo(.24,.7);x.stroke();
   ell(-.1,-.62,.04,.04,'#fff');ell(.1,-.62,.04,.04,'#fff');x.beginPath();x.arc(0,-.56,.12,.3,Math.PI-.3);x.stroke();[-.1,.1,.3].forEach(y=>ell(0,y,.06,.06,col))}
+ else if(typeof extSticker==='function'&&extSticker(x,kind,col,color,ell,K)){}
  x.restore();
 }
 applyTheme();
@@ -506,7 +537,9 @@ function renderUsers(){
 function showMe(){const u=st.user;$('#meImg').classList.toggle('hidden',!u);$('#meIcon').classList.toggle('hidden',!!u);if(u)$('#meImg').src=u.img;$('#meTxt').textContent=u?'바꾸기':'누가 칠해요?'}
 function openUsers(){userEditing=false;renderUsers();$('#userDlg').classList.remove('hidden')}
 function closeUsers(){userEditing=false;$('#userDlg').classList.add('hidden')}
-function startPaint(u){st.user=u||null;try{localStorage.setItem('cw-last-user',u?u.id:'')}catch(e){}lastUser=u?u.id:'';showMe();closeUsers()}
+function startPaint(u){st.user=u||null;try{localStorage.setItem('cw-last-user',u?u.id:'')}catch(e){}lastUser=u?u.id:'';showMe();paintAvShow();closeUsers()}
+function paintAvShow(){const pa=$('#paintAv');if(st.user){pa.src=st.user.img;pa.classList.remove('hidden')}else pa.classList.add('hidden');$('#paintAvIcon').classList.toggle('hidden',!!st.user)}
+$('#paintMe').onclick=openUsers;
 st.user=users.find(u=>u.id===lastUser)||null;showMe();
 $('#meBtn').onclick=openUsers;
 $('#users').onclick=e=>{

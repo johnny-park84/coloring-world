@@ -31,6 +31,9 @@
 </section>
 
 <!-- 2. 색칠하기 -->
+<div id="themeDlg" class="udlg hidden" role="dialog" aria-label="테마 고르기">
+  <div class="upanel tpanel"><h3 class="thead">어떤 테마로 색칠할까?</h3><div id="themeGrid" class="tgrid"></div><button class="skipUser" id="themeClose">닫기</button></div>
+</div>
 <div id="userDlg" class="udlg hidden" role="dialog" aria-label="누가 칠할까요?">
   <div class="upanel">
     <header class="bar">
@@ -47,8 +50,8 @@
 <section id="scrPaint" class="scr">
   <header class="bar">
     <button class="back" id="toSelect">‹ 도안 고르기</button>
-    <button class="themeBtn" id="themeBtn" aria-label="테마 바꾸기"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M12 2l1.2 2.4 2.6.4-1.9 1.8.5 2.6L12 8l-2.4 1.2.5-2.6-1.9-1.8 2.6-.4z" fill="#ffd54a"/><path d="M12 7l-5 7h3l-4 6h12l-4-6h3z" fill="#22c55e"/><rect x="10.8" y="20" width="2.4" height="3" fill="#8d5a3b"/><circle cx="10" cy="14.5" r="1" fill="#ef4444"/><circle cx="14" cy="17.5" r="1" fill="#3b82f6"/><circle cx="13" cy="12" r=".9" fill="#facc15"/></svg><span id="themeTxt">크리스마스</span></button>
-    <h2><img id="paintAv" class="miniAv hidden" alt=""><span id="tplName"></span></h2>
+    <button class="themeBtn" id="themeBtn" aria-label="테마 바꾸기"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M12 3a9 9 0 0 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.2-1-1.6-1-2.6 0-1 .8-1.7 1.8-1.7h2.2A4.2 4.2 0 0 0 21 10.8C21 6.5 17 3 12 3z" fill="#fde68a" stroke="#b45309" stroke-width="1.2"/><circle cx="7.5" cy="11" r="1.6" fill="#ef4444"/><circle cx="10" cy="7" r="1.6" fill="#3b82f6"/><circle cx="14.6" cy="7" r="1.6" fill="#22c55e"/><circle cx="17.4" cy="10.4" r="1.4" fill="#a855f7"/></svg><span id="themeTxt">크리스마스</span></button>
+    <h2><button class="paintMe" id="paintMe" aria-label="누가 칠해요? 바꾸기"><img id="paintAv" class="miniAv hidden" alt=""><span id="paintAvIcon" class="miniAv mIcon"><svg viewBox="0 0 24 24" width="40" height="40"><circle cx="12" cy="8.5" r="4.2" fill="currentColor"/><path d="M3.8 21a8.2 8.2 0 0 1 16.4 0z" fill="currentColor"/></svg></span></button><span id="tplName"></span></h2>
     <button class="guard on" id="guard" aria-pressed="true">
       <svg viewBox="0 0 40 32" width="40" height="32"><g fill="currentColor"><path d="M4 10l3-5 3 5v18H4z"/><path d="M15 10l3-5 3 5v18h-6z"/><path d="M26 10l3-5 3 5v18h-6z"/><rect x="2" y="13" width="34" height="4" rx="2"/><rect x="2" y="21" width="34" height="4" rx="2"/></g></svg>
       <span><b>선 지키기</b><small id="guardTxt">켜짐</small></span>
@@ -126,6 +129,7 @@
 <script src="vendor/mqtt.min.js"></script>
 <script src="js/link.js"></script>
 <script src="js/core.js"></script>
+<script src="js/stickers2.js"></script>
 <script src="js/tablet.js"></script>
 </body>
 </html>

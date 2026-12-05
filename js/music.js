@@ -26,14 +26,31 @@ var Music = (function () {
     J1,
     [72, 0, 72, 0, 72, 0, 0, 72, 72, 0, 71, 0, 71, 0, 71, 71, 74, 0, 74, 0, 72, 0, 69, 0, 67, 0, 0, 0, 0, 0, 0, 0]
   ).map(function (n) { return n ? n + 12 : 0; });
+  /* 새 배경들의 곡 (모두 직접 만든 곡) */
+  var C3 = [60, 64, 67], Am = [57, 60, 64], F3 = [53, 57, 60], G3 = [55, 59, 62], Dm = [50, 53, 57], E3 = [52, 56, 59], Em = [52, 55, 59], D3 = [50, 54, 57];
   var TUNES = {
-    party: { bpm: 104, chords: CHORDS, mel: MEL, jingle: false },
-    xmas: { bpm: 118, chords: X_CHORDS, mel: X_MEL, jingle: true }
+    party: { bpm: 104, spb: 8, chords: CHORDS, mel: MEL, perc: 'tick' },
+    xmas: { bpm: 118, spb: 8, chords: X_CHORDS, mel: X_MEL, perc: 'jingle' },
+    sea: { bpm: 100, spb: 8, perc: 'blip', chords: [C3, Am, F3, G3, C3, Am, Dm, G3],
+      mel: [76, 0, 79, 0, 84, 0, 79, 0, 81, 0, 0, 79, 76, 0, 0, 0, 77, 0, 81, 0, 84, 0, 81, 0, 79, 0, 0, 0, 74, 0, 0, 0,
+        76, 79, 84, 0, 83, 0, 79, 0, 81, 0, 76, 0, 72, 0, 0, 0, 74, 0, 77, 0, 81, 0, 79, 77, 76, 0, 74, 0, 72, 0, 0, 0] },
+    space: { bpm: 84, spb: 8, perc: 'arp', chords: [Am, F3, C3, G3, Am, F3, G3, E3],
+      mel: [76, 0, 0, 0, 0, 0, 72, 0, 77, 0, 0, 0, 76, 0, 0, 0, 79, 0, 0, 0, 0, 0, 76, 0, 74, 0, 0, 0, 0, 0, 0, 0,
+        81, 0, 0, 0, 79, 0, 76, 0, 77, 0, 0, 0, 72, 0, 0, 0, 74, 0, 0, 0, 79, 0, 0, 0, 80, 0, 0, 0, 0, 0, 0, 0] },
+    seol: { bpm: 92, spb: 6, perc: 'janggu', chords: [G3, Em, C3, D3, G3, Em, C3, G3],
+      mel: [74, 0, 0, 76, 74, 0, 71, 0, 69, 0, 67, 0, 69, 0, 71, 0, 74, 0, 76, 0, 0, 0, 0, 0,
+        79, 0, 76, 0, 74, 0, 71, 0, 74, 0, 76, 0, 74, 0, 71, 69, 67, 0, 67, 0, 0, 0, 0, 0].map(function (n) { return n ? n + 5 : 0; }) },
+    dino: { bpm: 112, spb: 8, perc: 'drum', chords: [C3, C3, F3, G3, C3, Am, F3, G3],
+      mel: [72, 0, 72, 76, 0, 79, 0, 0, 76, 0, 74, 0, 72, 0, 0, 0, 77, 0, 77, 81, 0, 77, 0, 0, 79, 0, 0, 0, 74, 0, 0, 0,
+        72, 0, 76, 0, 79, 0, 84, 0, 81, 0, 79, 0, 76, 0, 0, 0, 77, 0, 76, 0, 74, 0, 72, 0, 74, 0, 79, 0, 72, 0, 0, 0] },
+    park: { bpm: 150, spb: 6, perc: 'waltz', chords: [C3, C3, G3, G3, F3, C3, G3, C3],
+      mel: [79, 0, 76, 0, 77, 0, 79, 0, 0, 0, 84, 0, 83, 0, 79, 0, 81, 0, 79, 0, 0, 0, 0, 0,
+        81, 0, 77, 0, 81, 0, 79, 0, 76, 0, 72, 0, 74, 0, 79, 0, 77, 0, 76, 0, 0, 0, 72, 0] }
   };
   var cur = TUNES.party;
   function setTheme(id) {
     var t = TUNES[id] || TUNES.party; if (t === cur) return;
-    cur = t; BPM = t.bpm; EIGHTH = 60 / BPM / 2; CHORDS_NOW = t.chords; MEL_NOW = t.mel; JINGLE = t.jingle; step = 0;
+    cur = t; BPM = t.bpm; EIGHTH = 60 / BPM / 2; CHORDS_NOW = t.chords; MEL_NOW = t.mel; step = 0;
     if (ctx) nextT = Math.max(nextT, ctx.currentTime + 0.25);
   }
   var CHORDS_NOW = CHORDS, MEL_NOW = MEL;
@@ -76,14 +93,34 @@ var Music = (function () {
     var g = ctx.createGain(); g.gain.value = vol;
     src.connect(f); f.connect(g); g.connect(master); src.start(t);
   }
+  /* 뽀글 (바닷속) */
+  function blip(t, vol) {
+    var g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(0.0001, t + .12); g.connect(master);
+    var o = ctx.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(700 + Math.random() * 300, t); o.frequency.exponentialRampToValueAtTime(1600 + Math.random() * 500, t + .1); o.connect(g); o.start(t); o.stop(t + .15);
+  }
+  /* 둥 (북) */
+  function drum(t, vol, f0) {
+    var g = ctx.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + .3); g.connect(master);
+    var o = ctx.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(f0 || 150, t); o.frequency.exponentialRampToValueAtTime((f0 || 150) * .4, t + .25); o.connect(g); o.start(t); o.stop(t + .32);
+  }
   function play(s, t) {
-    var bar = Math.floor(s / 8), ch = CHORDS_NOW[bar % CHORDS_NOW.length];
-    if (s % 8 === 0) pad(t, ch, EIGHTH * 8);
-    if (s % 4 === 0) bell(t, ch[0] - 12, 0.07, 0.5);          /* 쿵 */
-    if (s % 4 === 2) bell(t, ch[2] - 12, 0.05, 0.35);         /* 짝 */
-    if (!JINGLE && s % 2 === 1) tick(t, 0.05);                 /* 찰랑 */
+    var spb = cur.spb, bar = Math.floor(s / spb), ch = CHORDS_NOW[bar % CHORDS_NOW.length], b = s % spb, p = cur.perc;
+    if (b === 0) pad(t, ch, EIGHTH * spb);
+    if (spb === 6) {
+      if (b === 0) bell(t, ch[0] - 12, 0.07, 0.5);
+      if (b === 2 || b === 4) bell(t, ch[1] - 12, 0.04, 0.3);
+    } else {
+      if (s % 4 === 0) bell(t, ch[0] - 12, 0.07, 0.5);
+      if (s % 4 === 2) bell(t, ch[2] - 12, 0.05, 0.35);
+    }
+    if (p === 'tick' && s % 2 === 1) tick(t, 0.05);
+    if (p === 'jingle') { tick(t, 0.07); if (s % 2 === 0) tick(t + EIGHTH * 0.33, 0.05); if (s % 4 === 0) tick(t + EIGHTH * 0.66, 0.04); }
+    if (p === 'blip' && (b === 3 || b === 7) && Math.random() < .7) blip(t, 0.035);
+    if (p === 'arp' && s % 2 === 1) bell(t, ch[(s >> 1) % 3] + 12, 0.025, 0.9);
+    if (p === 'drum') { if (b === 0 || b === 4) drum(t, 0.16, 130); if (b === 6) drum(t, 0.08, 220); if (s % 2 === 1) tick(t, 0.03); }
+    if (p === 'janggu') { if (b === 0) drum(t, 0.13, 110); if (b === 3) drum(t, 0.08, 180); if (b === 2 || b === 5) tick(t, 0.05); }
+    if (p === 'waltz' && (b === 2 || b === 4)) tick(t, 0.035);
     if (MEL_NOW[s]) bell(t, MEL_NOW[s], 0.09, 0.75);
-    if (JINGLE) { tick(t, 0.07); if (s % 2 === 0) tick(t + EIGHTH * 0.33, 0.05); if (s % 4 === 0) tick(t + EIGHTH * 0.66, 0.04); }
   }
   function schedule() {
     if (!ctx) return;
