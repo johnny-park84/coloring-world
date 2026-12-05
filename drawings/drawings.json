@@ -11,5 +11,6 @@
 {"file": "사탕을 좋아하는 토끼.png", "name": "사탕을 좋아하는 토끼", "move": ["hop", "walk"], "legs": {"y": 775, "split": [218], "from": 80, "to": 360}},
 {"file": "비행기.png", "name": "비행기", "move": "swim"},
 {"file": "날개 공룡.png", "name": "날개 공룡", "move": "swim", "flip": true},
-{"file": "하트 가시 공룡.png", "name": "하트 가시 공룡", "move": ["walk", "jump"], "flip": true, "legs": {"y": 455, "split": [222, 450, 595], "from": 60, "to": 730}}
+{"file": "하트 가시 공룡.png", "name": "하트 가시 공룡", "move": ["walk", "jump"], "flip": true, "legs": {"y": 455, "split": [222, 450, 595], "from": 60, "to": 730}},
+{"file": "오토바이.png", "name": "오토바이", "move": ["run", "walk"]}
 ]
