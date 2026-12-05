@@ -38,7 +38,7 @@ function drawCard(b,t){const x=b.querySelector('canvas').getContext('2d');x.setT
 TPL.forEach(addCard);
 /* 마우스로도 끌어서 넘기기 (태블릿은 손가락으로 바로 넘어가요) */
 let dragC=null,dragX=0,dragS=0,dragged=false,justDragged=false;
-[car2,car3].forEach(c=>{
+[car2,car3,$('#carMine')].forEach(c=>{
  c.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;dragC=c;dragX=e.clientX;dragS=c.scrollLeft;dragged=false});
  c.onclick=e=>{if(justDragged)return;const b=e.target.closest('.tcard');if(!b)return;openTpl(TPL.find(t=>t.id===b.dataset.id))};
 });
@@ -439,7 +439,7 @@ function launch(){
  if(!link){fly.className='spring';fly.style.transform='';openSettings();return}
  sending=true;
  const c=mk();c.width=640;c.height=480;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,640,480);x.drawImage(cP,0,0,640,480);
- const msg={type:'draw',id:Date.now(),tpl:st.tpl.id,img:c.toDataURL('image/jpeg',.82)};if(st.user)msg.av=st.user.img;
+ const msg={type:'draw',id:Date.now(),tpl:st.tpl.id,img:c.toDataURL('image/jpeg',.82)};if(st.tpl.mine){msg.tplImg=st.tpl.src;msg.tplMeta=st.tpl.meta}if(st.user)msg.av=st.user.img;
  if(glPts.length){const g=mk();g.width=500;g.height=375;const gx=g.getContext('2d');gx.fillStyle='#000';gx.fillRect(0,0,500,375);gx.drawImage(glC,0,0,500,375);msg.glit=g.toDataURL('image/jpeg',.8)}
  if(hasSticker()){const g=mk();g.width=320;g.height=240;const gx=g.getContext('2d');gx.fillStyle='#000';gx.fillRect(0,0,320,240);const wm=mk(),wx=wm.getContext('2d');wx.fillStyle='#fff';wx.fillRect(0,0,W,H);wx.globalCompositeOperation='destination-in';wx.drawImage(stC,0,0);gx.drawImage(wm,0,0,320,240);msg.stk=g.toDataURL('image/png')}
  link.send(msg);

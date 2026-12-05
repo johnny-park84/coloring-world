@@ -27,10 +27,44 @@
   <div class="rows">
     <div class="carousel" id="car2d"></div>
     <div class="carousel hidden" id="car3d"></div>
+    <div class="mineRow"><span class="mineLab">내가 만든 도안</span>
+      <div class="carousel mineCar" id="carMine"><button class="tcard makeCard" id="makeCard"><span class="plus">+</span><span>그림 사진으로<br>도안 만들기</span></button></div>
+    </div>
   </div>
 </section>
 
 <!-- 2. 색칠하기 -->
+<div id="makeDlg" class="mkdlg hidden" role="dialog" aria-label="그림 사진으로 도안 만들기">
+  <div class="mkpanel">
+    <button class="mkx" id="mkClose" aria-label="닫기">×</button>
+    <div id="mkPick" class="mkstep">
+      <h3>아이 그림 사진으로 도안을 만들어요</h3>
+      <p class="mkhint">흰 종이에 진하게 그린 그림이 가장 잘 돼요.</p>
+      <div class="mkbig"><button id="mkCam">📷 사진 찍기</button><button id="mkAlbum">🖼️ 앨범에서 고르기</button></div>
+      <input type="file" id="mkFileCam" accept="image/*" capture="environment" hidden><input type="file" id="mkFile" accept="image/*" hidden>
+    </div>
+    <div id="mkCrop" class="mkstep hidden">
+      <h3>그림 부분만 손가락으로 네모를 그려 주세요</h3>
+      <div id="mkCropWrap" class="mkwrap"><canvas id="mkCropC"></canvas></div>
+      <div class="mkbtns"><button id="mkRepick">‹ 다시 고르기</button><button class="go" id="mkToEdit">다음 ›</button></div>
+    </div>
+    <div id="mkEdit" class="mkstep hidden">
+      <h3>끊긴 곳은 이어 주고, 삐져나온 선은 지워 주세요</h3>
+      <div class="mkwrap"><canvas id="mkView"></canvas><canvas id="mkEditC" hidden></canvas><div id="mkBusy" class="mkbusy hidden">도안을 만드는 중이에요…</div></div>
+      <div class="mkbtns"><button id="mkBack">‹ 이전</button>
+        <span class="mktools"><button id="mkPen" class="on">✏️ 선 긋기</button><button id="mkEraser">🧽 지우개</button><button id="mkUndo">↶ 되돌리기</button><button id="mkRegions">🎨 칸 보기</button><button id="mkLight">연한 선도 찾기</button></span>
+        <button class="go" id="mkToSave">다음 ›</button></div>
+    </div>
+    <div id="mkSave" class="mkstep hidden">
+      <h3>이름과 움직임을 정해 주세요</h3>
+      <div class="mksave"><canvas id="mkPrev" width="420" height="300"></canvas>
+        <div class="mkform"><label>이름 <input id="mkName" maxlength="20" placeholder="내 그림"></label>
+          <div id="mkMoves" class="mkmoves"><button data-m="walk,hop" class="on">걷기·깡총</button><button data-m="walk,jump">걷기·점프</button><button data-m="run,walk">달리기</button><button data-m="hop">깡총깡총</button><button data-m="flap">날기</button><button data-m="swim">둥실둥실</button></div>
+          <button id="mkFlip">↔ 보는 방향 바꾸기</button></div></div>
+      <div class="mkbtns"><button id="mkBack2">‹ 이전</button><button class="go" id="mkSaveBtn">저장하기 ✓</button></div>
+    </div>
+  </div>
+</div>
 <div id="themeDlg" class="udlg hidden" role="dialog" aria-label="테마 고르기">
   <div class="upanel tpanel"><h3 class="thead">어떤 테마로 색칠할까?</h3><div id="themeGrid" class="tgrid"></div><button class="skipUser" id="themeClose">닫기</button></div>
 </div>
@@ -131,5 +165,6 @@
 <script src="js/core.js"></script>
 <script src="js/stickers2.js"></script>
 <script src="js/tablet.js"></script>
+<script src="js/maker.js"></script>
 </body>
 </html>

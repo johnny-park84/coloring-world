@@ -30,8 +30,33 @@ function toast(t) {
   clearTimeout(toastT); toastT = setTimeout(function () { to.classList.remove('show'); }, 2200);
 }
 
+/* 태블릿에서 만든 '내 도안'은 그림을 함께 받아서 TV에도 기억해 둬요 */
+const MINE_KEY = 'cw-tv-mine';
+function mineStore() { try { return JSON.parse(localStorage.getItem(MINE_KEY) || '{}'); } catch (e) { return {}; } }
+function mineSave(id, img, meta) {
+  const s = mineStore(); s[id] = { img: img, meta: meta || {} };
+  const keep = {}; (typeof saved !== 'undefined' ? saved : []).forEach(function (e) { keep[e.t] = 1; }); keep[id] = 1;
+  Object.keys(s).forEach(function (k) { if (!keep[k]) delete s[k]; });
+  try { localStorage.setItem(MINE_KEY, JSON.stringify(s)); } catch (e) {}
+}
+function buildMine(id, img, meta) {
+  return new Promise(function (ok) {
+    const im = new Image();
+    im.onload = function () {
+      try { const m = { file: id.replace(/^d-/, ''), name: meta && meta.name || '내 그림', move: meta && meta.move || 'walk', flip: !!(meta && meta.flip) }; const t = buildDrawing(im, m); t.custom = true; TPL.push(t); ok(t); }
+      catch (e) { ok(null); }
+    };
+    im.onerror = function () { ok(null); }; im.src = img;
+  });
+}
+function loadMine() {
+  const s = mineStore(), ids = Object.keys(s); let p = Promise.resolve();
+  ids.forEach(function (id) { p = p.then(function () { if (!TPL.some(function (x) { return x.id === id; })) return buildMine(id, s[id].img, s[id].meta); }); });
+  return p;
+}
 function receive(m) {
   const t = TPL.find(function (x) { return x.id === m.tpl; });
+  if (!t && m.tplImg) { buildMine(m.tpl, m.tplImg, m.tplMeta).then(function (nt) { if (nt) { const mm = Object.assign({}, m); delete mm.tplImg; receive(mm); mineSave(m.tpl, m.tplImg, m.tplMeta); } }); return; }
   if (!t) { console.warn('모르는 도안', m.tpl); return; }
   const im = new Image();
   im.onload = function () {
@@ -89,7 +114,7 @@ setStat();
 
 /* 3D 세상 시작 → 그림 도안 준비 → 저장된 친구들 불러오기 */
 if (startWorld()) {
-  coreReady.then(function () { return loadFolderDrawings(); }).then(function () {
+  coreReady.then(function () { return loadFolderDrawings(); }).then(loadMine).then(function () {
     restoreCrew();
     worldReady = true;
     queue.splice(0).forEach(receive);
