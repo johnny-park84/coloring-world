@@ -295,12 +295,15 @@ const THEMES=[['party','벚꽃 파티','buildParty'],['xmas','크리스마스','
  .filter(x=>typeof window[x[2]]==='function').map(x=>({id:x[0],name:x[1],build:window[x[2]]}));
 let themeI=(()=>{try{const i=THEMES.findIndex(x=>x.id===localStorage.getItem('cw-tv-theme'));return i<0?0:i}catch(e){return 0}})();
 function themeId(){return THEMES[themeI].id}
-function cycleTheme(){
- themeI=(themeI+1)%THEMES.length;try{localStorage.setItem('cw-tv-theme',THEMES[themeI].id)}catch(e){}
+function useTheme(i){
+ themeI=i;try{localStorage.setItem('cw-tv-theme',THEMES[themeI].id)}catch(e){}
  if(R){R.env.dispose();R.env=THEMES[themeI].build(R.T,R.sc)}
  if(window.Music)Music.setTheme(THEMES[themeI].id);
  return THEMES[themeI].name;
 }
+function cycleTheme(){return useTheme((themeI+1)%THEMES.length)}
+/* 태블릿에서 고른 테마로 맞추기 (태블릿의 '기본'은 벚꽃 파티). 이미 같은 배경이면 그대로 둬요 */
+function setThemeById(id){const i=THEMES.findIndex(x=>x.id===(id==='base'?'party':id));if(i<0||i===themeI)return null;return useTheme(i)}
 function clearCrew(){pending.splice(0);crew.splice(0).forEach(removeC);saved=[];persist();demo=false}
 /* 처음 보여 준 예시 친구들은 진짜 그림이 오면 집에 가요 */
 function endDemo(){if(demo)clearCrew()}
