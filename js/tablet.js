@@ -136,7 +136,7 @@ function openThemes(){
  document.querySelectorAll('#themeGrid .tcho').forEach(b=>{const k=b.dataset.th,set=THEME_SETS[k],x=b.querySelector('canvas').getContext('2d');sticker(x,{base:'crown',xmas:'santahat',sea:'octopus',space:'rocket',seol:'bokpouch',dino:'trex',park:'balloons'}[k],60,62,40,'#f472b6')});
  $('#themeDlg').classList.remove('hidden');
 }
-$('#themeGrid').onclick=e=>{const b=e.target.closest('.tcho');if(!b)return;theme=b.dataset.th;try{localStorage.setItem('cw-theme',theme)}catch(e){}applyTheme();if(typeof sendTheme==='function')sendTheme();$('#themeDlg').classList.add('hidden');toast(THEME_SETS[theme].name+' 테마')};
+$('#themeGrid').onclick=e=>{const b=e.target.closest('.tcho');if(!b)return;theme=b.dataset.th;try{localStorage.setItem('cw-theme',theme)}catch(e){}applyTheme();if(typeof sendTheme==='function')sendTheme(true);$('#themeDlg').classList.add('hidden');toast(THEME_SETS[theme].name+' 테마')};
 $('#themeClose').onclick=()=>$('#themeDlg').classList.add('hidden');
 $('#themeDlg').onclick=e=>{if(e.target.id==='themeDlg')$('#themeDlg').classList.add('hidden')};
 $('#themeBtn').onclick=openThemes;
@@ -457,10 +457,11 @@ function showStat(){
  ['#chip1'].forEach(s=>{const c=$(s);c.className=cls;c.querySelector('span').textContent=txt});
  $('#codeMsg').textContent=!room?'':tvLive()?'TV와 연결됐어요.':link?'TV를 찾고 있어요. TV에서 놀이 나라 화면을 열어 주세요.':'';
 }
-function onMsg(m){if(m.role!=='tv')return;tvSeen=Date.now();showStat();if(m.type==='ack')toast('TV에 도착했어요!')}
+function onMsg(m){if(m.role!=='tv')return;tvSeen=Date.now();showStat();if(m.type==='ack')toast('TV에 도착했어요!');if(m.type==='themeAck'&&themeAsk&&Date.now()-themeAsk<5000){themeAsk=0;toast('TV 배경도 바뀌었어요!')}}
 function hello(){if(link)link.send({type:'hello',max:maxFriends})}
 /* 태블릿 테마를 TV 배경에도 맞춰요: 연결될 때와 테마를 바꿀 때 */
-function sendTheme(){if(link)link.send({type:'theme',theme})}
+let themeAsk=0;
+function sendTheme(ask){if(link){link.send({type:'theme',theme});if(ask)themeAsk=Date.now()}}
 function connectTV(code){
  if(link){link.close();link=null}
  room=Link.cleanCode(code);try{localStorage.setItem('cw-tv-code',room)}catch(e){}
