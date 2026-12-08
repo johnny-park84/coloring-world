@@ -2,10 +2,16 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="manifest" href="tv.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="놀이 나라 TV">
 <title>놀이 나라 · TV</title>
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/tv.css?v=20261207b">
+<link rel="stylesheet" href="css/tv.css?v=20261208a">
 </head>
 <body>
 <canvas id="gl"></canvas>
@@ -14,6 +20,19 @@
   <button id="music">음악 끄기</button><button id="mode">배경 바꾸기</button><button id="avBtn">프로필 끄기</button><button id="reset">친구들 집에 보내기</button><button id="newCode">새 코드</button><button id="full">전체 화면</button>
 </div>
 <div id="toast"></div>
+<div id="soundTap" class="hidden">🔊 눌러서 소리 켜기</div>
+<div id="fsGuide" class="hidden"><div class="fsBox">
+  <h3>전체 화면으로 보는 방법</h3>
+  <p class="fsWhy">아이폰 브라우저는 전체 화면 버튼을 지원하지 않아요.<br>홈 화면에 추가해서 열면 주소창 없이 꽉 차게 보여요.</p>
+  <ol>
+    <li>Safari 아래쪽(크롬은 주소창 오른쪽)의 <b>공유</b> 버튼을 눌러요</li>
+    <li><b>홈 화면에 추가</b>를 눌러요</li>
+    <li>홈 화면에 생긴 <b>놀이 나라 TV</b> 아이콘으로 열어요</li>
+    <li>휴대폰을 가로로 돌리면 화면이 가득 차요</li>
+  </ol>
+  <p class="fsWhy">소리가 안 나면 휴대폰 옆의 무음 스위치를 꺼 주세요.</p>
+  <button id="fsClose">알겠어요</button>
+</div></div>
 <canvas id="popC"></canvas>
 <div class="popper L"><svg viewBox="0 0 160 260" width="160" height="260">
       <path class="str" d="M80 210 Q70 228 80 244 Q90 252 80 258" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>
@@ -47,23 +66,23 @@
   </svg>
 </div>
 <div id="msg" class="hidden"></div>
-<script src="js/compat.js?v=20261207b"></script>
+<script src="js/compat.js?v=20261208a"></script>
 <script src="vendor/three.min.js"></script>
 <script src="vendor/GLTFLoader.js"></script>
 <script src="vendor/SkeletonUtils.js"></script>
 <script src="vendor/mqtt.min.js"></script>
-<script src="js/link.js?v=20261207b"></script>
-<script src="js/core.js?v=20261207b"></script>
-<script src="js/music.js?v=20261207b"></script>
-<script src="js/party.js?v=20261207b"></script>
-<script src="js/xmas.js?v=20261207b"></script>
-<script src="js/themekit.js?v=20261207b"></script>
-<script src="js/sea.js?v=20261207b"></script>
-<script src="js/space.js?v=20261207b"></script>
-<script src="js/seol.js?v=20261207b"></script>
-<script src="js/dino.js?v=20261207b"></script>
-<script src="js/park.js?v=20261207b"></script>
-<script src="js/world.js?v=20261207b"></script>
-<script src="js/tv.js?v=20261207b"></script>
+<script src="js/link.js?v=20261208a"></script>
+<script src="js/core.js?v=20261208a"></script>
+<script src="js/music.js?v=20261208a"></script>
+<script src="js/party.js?v=20261208a"></script>
+<script src="js/xmas.js?v=20261208a"></script>
+<script src="js/themekit.js?v=20261208a"></script>
+<script src="js/sea.js?v=20261208a"></script>
+<script src="js/space.js?v=20261208a"></script>
+<script src="js/seol.js?v=20261208a"></script>
+<script src="js/dino.js?v=20261208a"></script>
+<script src="js/park.js?v=20261208a"></script>
+<script src="js/world.js?v=20261208a"></script>
+<script src="js/tv.js?v=20261208a"></script>
 </body>
 </html>

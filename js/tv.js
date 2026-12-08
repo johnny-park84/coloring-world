@@ -130,13 +130,20 @@ function showUi() {
 }
 document.addEventListener('mousemove', showUi);
 document.addEventListener('keydown', showUi);
+/* 아이폰은 브라우저 전체 화면을 지원하지 않아서, 홈 화면에 추가하는 방법을 안내해요 */
+function fsSupported() { const d = document, el = d.documentElement;
+  return !!(el.requestFullscreen || el.webkitRequestFullscreen); }
+function standalone() { try { return navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches); } catch (e) { return false; } }
+if (standalone()) $('#full').classList.add('hidden');
 $('#full').onclick = function () {
+  if (!fsSupported()) { $('#fsGuide').classList.remove('hidden'); return; }
   const d = document, el = d.documentElement;
   try {
     if (d.fullscreenElement || d.webkitFullscreenElement) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
     else (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
   } catch (e) {}
 };
+$('#fsClose').onclick = function (e) { e.stopPropagation(); $('#fsGuide').classList.add('hidden'); };
 $('#mode').onclick = function () { toast(cycleTheme() + '!'); };
 function avLabel() { $('#avBtn').textContent = avOn() ? '프로필 끄기' : '프로필 켜기'; }
 avLabel();
@@ -152,7 +159,7 @@ let tvFullTried = false;
 function tvAutoFull() {
   if (tvFullTried) return; tvFullTried = true;
   const d = document, el = d.documentElement;
-  if (d.fullscreenElement || d.webkitFullscreenElement) return;
+  if (d.fullscreenElement || d.webkitFullscreenElement || !fsSupported()) return;
   try { (el.requestFullscreen || el.webkitRequestFullscreen).call(el); } catch (e) {}
 }
 document.addEventListener('click', tvAutoFull);
@@ -163,10 +170,15 @@ function musicLabel() { $('#music').textContent = Music.isOn() ? '음악 끄기'
 Music.setTheme(themeId());
 if (Music.isOn()) Music.start();
 function musicKick() { Music.setTheme(themeId());
-if (Music.isOn()) Music.start(); }
+if (Music.isOn()) Music.start(); setTimeout(soundTapCheck, 300); }
+/* 소리가 막혀 있으면 "눌러서 소리 켜기"를 보여 줘요. 아이폰은 touchstart가 아니라 touchend에서 소리가 풀려요 */
+function soundTapCheck() { $('#soundTap').classList.toggle('hidden', !Music.isOn() || Music.running()); }
 document.addEventListener('click', musicKick);
 document.addEventListener('keydown', musicKick);
-$('#music').onclick = function () { Music.toggle(); musicLabel(); };
+document.addEventListener('touchend', musicKick);
+$('#soundTap').onclick = function (e) { e.stopPropagation(); musicKick(); };
+setTimeout(soundTapCheck, 1500);
+$('#music').onclick = function () { Music.toggle(); musicLabel(); setTimeout(soundTapCheck, 300); };
 musicLabel();
 
 /* 오래 켜 두어도 느려지지 않게 2시간마다 조용히 새로고침해요 (친구들은 TV에 저장돼 있어서 그대로예요) */

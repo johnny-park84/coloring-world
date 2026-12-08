@@ -129,7 +129,12 @@ var Music = (function () {
       nextT += EIGHTH; step = (step + 1) % MEL_NOW.length;
     }
   }
+  /* 아이폰: 웹 소리를 '재생' 소리로 알려 주면 무음 스위치와 상관없이 나와요 (지원하는 브라우저에서만) */
+  function playbackSession() {
+    try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch (e) {}
+  }
   function ensure() {
+    playbackSession();
     if (ctx) return true;
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return false;
@@ -142,7 +147,9 @@ var Music = (function () {
   /* 시작: 브라우저가 소리를 막으면, 리모컨을 처음 누를 때 다시 시도해요 */
   function start() {
     if (!ensure()) return;
-    if (ctx.state === 'suspended' && ctx.resume) ctx.resume();
+    if (ctx.state !== 'running' && ctx.resume) { try { var pr = ctx.resume(); if (pr && pr.then) pr.then(null, function () {}); } catch (e) {} }
+    /* 아이폰은 터치 안에서 짧은 무음을 한 번 재생해야 소리가 풀려요 */
+    try { var b = ctx.createBuffer(1, 1, 22050), s0 = ctx.createBufferSource(); s0.buffer = b; s0.connect(ctx.destination); s0.start(0); } catch (e) {}
     if (started) return;
     started = true; nextT = ctx.currentTime + 0.2; step = 0;
     timer = setInterval(schedule, 100);
@@ -159,5 +166,5 @@ var Music = (function () {
     var t = ctx.currentTime + 0.02, notes = [84, 88, 91, 96, 100];
     for (var i = 0; i < notes.length; i++) bell(t + i * 0.07, notes[i], 0.07, 0.9);
   }
-  return { setTheme: setTheme, start: start, toggle: function () { return setOn(!on); }, isOn: function () { return on; }, chime: chime };
+  return { setTheme: setTheme, start: start, running: function () { return !!ctx && ctx.state === 'running'; }, toggle: function () { return setOn(!on); }, isOn: function () { return on; }, chime: chime };
 })();

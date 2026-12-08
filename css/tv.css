@@ -41,3 +41,30 @@ body.ui .over{opacity:1}
 .popper.pull .str,.popper.pull .ring{-webkit-transform:translateY(34px) scaleY(1.35);transform:translateY(34px) scaleY(1.35)}
 .popper.pull svg{-webkit-transform:scale(.94,1.04);transform:scale(.94,1.04)}
 .popper.pop svg{-webkit-transform:scale(1.12,.9);transform:scale(1.12,.9)}
+
+/* 소리 켜기 안내와 아이폰 전체 화면 안내 */
+#soundTap{position:absolute;left:50%;bottom:8%;-webkit-transform:translateX(-50%);transform:translateX(-50%);z-index:6;background:#fff;color:#1f2937;font-size:40px;padding:18px 42px;border-radius:40px;box-shadow:0 8px 0 rgba(0,0,0,.15);cursor:pointer;-webkit-animation:tapPulse 1.2s ease-in-out infinite alternate;animation:tapPulse 1.2s ease-in-out infinite alternate}
+@-webkit-keyframes tapPulse{from{-webkit-transform:translateX(-50%) scale(1)}to{-webkit-transform:translateX(-50%) scale(1.08)}}
+@keyframes tapPulse{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.08)}}
+#fsGuide{position:absolute;top:0;left:0;right:0;bottom:0;z-index:9;background:rgba(0,0,0,.45);display:-webkit-box;display:flex;align-items:center;justify-content:center;cursor:default}
+#fsGuide.hidden{display:none}
+.fsBox{background:#fff;border-radius:28px;padding:24px 32px;max-width:560px;max-height:90%;overflow:auto;box-shadow:0 10px 0 rgba(0,0,0,.15);font-size:19px}
+.fsBox h3{margin:0 0 8px;font-size:28px;color:#2b59c3}
+.fsBox .fsWhy{color:#4b5563;margin:6px 0}
+.fsBox ol{margin:10px 0;padding-left:26px}
+.fsBox li{margin:6px 0}
+.fsBox button{font:inherit;font-size:22px;border:0;border-radius:18px;padding:10px 30px;background:#ffc93c;box-shadow:0 4px 0 #d99a00;cursor:pointer;margin-top:8px}
+/* 휴대폰처럼 작은 화면: 코드와 버튼이 겹치지 않게 작게, 버튼은 아래쪽에 */
+@media (max-width:1000px),(max-height:500px){
+  #codeBox{top:12px;left:12px;padding:8px 16px;border-radius:18px}
+  #codeBox .lab{font-size:13px}
+  #code{font-size:36px;letter-spacing:6px}
+  #stat{font-size:12px}
+  #codeBox:after{font-size:11px}
+  .over{top:auto;bottom:12px;right:12px;left:12px;text-align:right;z-index:4}
+  .over button{font-size:14px;padding:8px 12px;border-radius:14px;margin:4px 0 0 6px}
+  #toast{font-size:30px;padding:10px 26px}
+  #soundTap{font-size:24px;padding:12px 28px;bottom:auto;top:40%}
+  .fsBox{font-size:15px;padding:16px 22px}
+  .fsBox h3{font-size:21px}
+}
