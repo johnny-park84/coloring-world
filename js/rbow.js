@@ -1,6 +1,6 @@
 /* TV: 무지개 나라 배경
  * 연보라와 분홍 하늘, 뒤쪽에 크게 걸린 무지개와 양끝의 뭉게구름, 무지개 줄무늬 길,
- * 알록달록 사탕나무와 반짝이는 보석, 떠다니는 구름, 올라가는 무지개 반짝이,
+ * 무지개 길을 도는 꼬마 기차, 알록달록 사탕나무와 반짝이는 보석, 떠다니는 구름, 올라가는 무지개 반짝이,
  * 가끔 무지개 꼬리를 달고 날아가는 웃는 구름. */
 function buildRbow(T, sc) {
   const RB = [0xff5a5f, 0xff9f43, 0xffd93d, 0x6bcb77, 0x4dabf7, 0x6c63ff, 0xb37bff];
@@ -36,7 +36,7 @@ function buildRbow(T, sc) {
   [[-22, 10, -34, 1.1], [6, 12.5, -40, 1.3], [24, 9, -30, .9], [-8, 13.5, -44, 1]].forEach(function (p) { drift.push({ g: cloud(k.root, p[0], p[1], p[2], p[3]), x: p[0], v: .25 + rnd() * .3 }); });
 
   /* 사탕나무: 줄무늬 막대 위에 알록달록 동그라미 */
-  const trees = [[-9, -6], [9.5, -5.5], [-15, -14], [15.5, -13], [-4.5, -17], [5, -18.5], [-19, -4], [19.5, -3.5], [-12, 6], [12.5, 6.5]];
+  const trees = [[-9, -6], [9.5, -5.5], [-15, -14], [15.5, -13], [-4.5, -17], [5, -18.5], [-19, -4], [19.5, -3.5], [-10, 4.5], [10.5, 4.5]];
   const stickTex = k.canvasTex(32, 128, function (x, w, h) { for (let i = 0; i < 8; i++) { x.fillStyle = i % 2 ? '#ffffff' : '#ff8fc7'; x.fillRect(0, i * h / 8, w, h / 8); } });
   const stick = k.inst(new T.CylinderGeometry(.16, .2, 2.6, 8), new T.MeshLambertMaterial({ map: stickTex }), trees.length);
   const ball = k.inst(new T.SphereGeometry(1, 16, 12), L(0xffffff), trees.length * 3);
@@ -67,6 +67,50 @@ function buildRbow(T, sc) {
     gem.instanceMatrix.needsUpdate = true; gem.instanceColor.needsUpdate = true;
     for (let i = 0; i < PN; i++) { const j = i * 3; ppos[j + 1] += pd[i].v * dt; ppos[j] += Math.sin(t * .8 + pd[i].ph) * dt * .4; if (ppos[j + 1] > 13) { ppos[j + 1] = 0; ppos[j] = (rnd() - .5) * 40; } }
     pgeo.attributes.position.needsUpdate = true;
+  });
+
+
+  /* 무지개 길을 도는 꼬마 기차: 기관차 하나와 알록달록 객차 셋 */
+  const TR = 14.6, TCZ = -2, cars = [];
+  const wheelG = new T.CylinderGeometry(.32, .32, .16, 14), wheelM = L(0x5b4b8a), hubM = L(0xffd93d);
+  function wheels(g, xs) { xs.forEach(function (x) { [-.55, .55].forEach(function (z) { const w = k.mesh(wheelG, wheelM, x, .32, z, g); w.rotation.x = PI / 2; const h = k.mesh(new T.CylinderGeometry(.12, .12, .18, 8), hubM, x, .32, z * 1.02, g); h.rotation.x = PI / 2; }); }); }
+  const eng = new T.Group(); k.root.add(eng); cars.push(eng);
+  k.mesh(new T.BoxGeometry(1.9, .5, 1.05), L(0xff7eb6), 0, .62, 0, eng);
+  const boiler = k.mesh(new T.CylinderGeometry(.45, .45, 1.3, 16), L(0xff9fd0), .3, 1.15, 0, eng); boiler.rotation.z = PI / 2;
+  k.mesh(new T.SphereGeometry(.45, 16, 10), L(0xffd93d), .95, 1.15, 0, eng).scale.set(.35, 1, 1);
+  k.mesh(new T.CylinderGeometry(.16, .22, .55, 10), L(0x6c63ff), .7, 1.75, 0, eng);
+  k.mesh(new T.CylinderGeometry(.3, .18, .2, 10), L(0x6c63ff), .7, 2.08, 0, eng);
+  k.mesh(new T.BoxGeometry(.85, 1.05, 1.05), L(0x4dabf7), -.55, 1.35, 0, eng);
+  k.mesh(new T.BoxGeometry(1.05, .14, 1.25), L(0xffffff), -.55, 1.94, 0, eng);
+  [-.53, .53].forEach(function (z) { k.mesh(new T.BoxGeometry(.45, .4, .02), L(0xfff6c4), -.55, 1.45, z, eng); });
+  const hrtS = new T.Shape(); hrtS.moveTo(0, -.18); hrtS.bezierCurveTo(-.3, .02, -.15, .25, 0, .1); hrtS.bezierCurveTo(.15, .25, .3, .02, 0, -.18);
+  [-.46, .46].forEach(function (z) { const h = k.mesh(new T.ShapeGeometry(hrtS), B(0xffffff, { side: T.DoubleSide }), .35, 1.15, z, eng); if (z < 0) h.rotation.y = PI; });
+  wheels(eng, [-.55, .55]);
+  [0xffd93d, 0x6bcb77, 0xb37bff].forEach(function (c, i) {
+    const g = new T.Group(); k.root.add(g); cars.push(g);
+    k.mesh(new T.BoxGeometry(1.6, .9, 1.05), L(c), 0, .85, 0, g);
+    k.mesh(new T.BoxGeometry(1.7, .12, 1.15), L(0xffffff), 0, 1.36, 0, g);
+    [-.53, .53].forEach(function (z) { [-.4, .4].forEach(function (x) { k.mesh(new T.BoxGeometry(.4, .34, .02), L(0xffffff), x, .95, z, g); }); });
+    k.mesh(new T.SphereGeometry(.3, 10, 8), L(RB[(i * 2 + 1) % RB.length]), 0, 1.6, 0, g);
+    wheels(g, [-.45, .45]);
+  });
+  /* 굴뚝 연기: 작은 구름 방울이 올라가며 커지고 사라져요 */
+  const SN = 8, smoke = [], smokeM = [];
+  for (let i = 0; i < SN; i++) { const m = new T.MeshLambertMaterial({ color: 0xffffff, transparent: true, opacity: 0 }); smokeM.push(m); smoke.push({ m: k.mesh(new T.SphereGeometry(.22, 10, 8), m, 0, -9, 0), age: i / SN * 1.6 }); }
+  const tv3 = new T.Vector3();
+  k.ups.push(function (t, dt) {
+    const a0 = t * .16;
+    for (let i = 0; i < cars.length; i++) {
+      const a = a0 - i * (i ? 1.95 : 2.05) / TR - (i ? .02 : 0), g = cars[i];
+      g.position.set(Math.cos(a) * TR, Math.abs(Math.sin(t * 9 + i)) * .03, TCZ + Math.sin(a) * TR); g.rotation.y = -a - PI / 2;
+    }
+    tv3.set(.7, 2.2, 0); eng.localToWorld(tv3);
+    for (let i = 0; i < SN; i++) {
+      const q = smoke[i]; q.age += dt;
+      if (q.age > 1.6) { q.age = 0; q.x = tv3.x; q.y = tv3.y; q.z = tv3.z; }
+      if (q.x === undefined) continue;
+      const f = q.age / 1.6, sc2 = .6 + f * 1.6; q.m.position.set(q.x, q.y + f * 1.6, q.z); q.m.scale.set(sc2, sc2, sc2); smokeM[i].opacity = .85 * (1 - f);
+    }
   });
 
   /* 깜짝 장면: 무지개 꼬리를 단 웃는 구름 (+x 쪽을 봐요) */
