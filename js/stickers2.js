@@ -1,4 +1,4 @@
-/* 태블릿 테마별 무늬 도장과 스티커 (바닷속, 우주, 설날, 공룡, 놀이공원)
+/* 태블릿 테마별 무늬 도장과 스티커 (바닷속, 우주, 설날, 공룡, 놀이공원, 무지개 나라)
  * extShape: 도장 (고른 색 한 가지로 찍혀요), extSticker: 스티커 (여러 색). 처리하면 true를 돌려줘요. */
 function extShape(x, kind, s, color) {
   const W = color === '#ffffff' ? '#e11d48' : '#ffffff', PI = Math.PI;
@@ -66,6 +66,14 @@ function extShape(x, kind, s, color) {
       x.lineWidth = s * .1; x.beginPath(); x.moveTo(0, -s * .15); x.lineTo(-s * .45, s * .95); x.moveTo(0, -s * .15); x.lineTo(s * .45, s * .95); x.stroke(); break;
     case 'fireS': x.strokeStyle = color; x.lineCap = 'round'; x.lineWidth = s * .1; for (let i = 0; i < 12; i++) { const a = i * PI / 6; x.beginPath(); x.moveTo(Math.cos(a) * s * .25, Math.sin(a) * s * .25); x.lineTo(Math.cos(a) * s * .75, Math.sin(a) * s * .75); x.stroke(); circ(Math.cos(a) * s * .9, Math.sin(a) * s * .9, s * .07); } circ(0, 0, s * .12); break;
     case 'popcorn': poly([[-.6, -.1], [.6, -.1], [.45, .95], [-.45, .95]]); [[-.4, -.3], [0, -.45], [.4, -.3], [-.2, -.65], [.22, -.62], [0, -.85]].forEach(q => circ(q[0] * s, q[1] * s, s * .22)); x.fillStyle = W; [-.3, 0, .3].forEach(q => x.fillRect((q - .06) * s, 0, s * .12, s * .9)); break;
+    /* 무지개 나라 */
+    case 'cloudR': [[-.45, .12, .38], [0, -.12, .5], [.45, .12, .38], [-.75, .3, .25], [.75, .3, .25]].forEach(q => circ(q[0] * s, q[1] * s, q[2] * s)); x.fillRect(-s * .75, s * .2, s * 1.5, s * .35); break;
+    case 'gemS': poly([[-.75, -.25], [-.4, -.7], [.4, -.7], [.75, -.25], [0, .85]]); x.strokeStyle = W; x.lineWidth = s * .06; x.lineJoin = 'round'; x.beginPath(); x.moveTo(-.75 * s, -.25 * s); x.lineTo(.75 * s, -.25 * s); x.moveTo(-.4 * s, -.7 * s); x.lineTo(-.22 * s, -.25 * s); x.lineTo(0, .85 * s); x.lineTo(.22 * s, -.25 * s); x.lineTo(.4 * s, -.7 * s); x.stroke(); break;
+    case 'sunS': circ(0, 0, s * .45); x.strokeStyle = color; x.lineCap = 'round'; x.lineWidth = s * .13; for (let i = 0; i < 8; i++) { const a = i * PI / 4; x.beginPath(); x.moveTo(Math.cos(a) * s * .62, Math.sin(a) * s * .62); x.lineTo(Math.cos(a) * s * .9, Math.sin(a) * s * .9); x.stroke(); }
+      x.fillStyle = W; circ(-s * .15, -s * .08, s * .06); circ(s * .15, -s * .08, s * .06); x.strokeStyle = W; x.lineWidth = s * .05; x.beginPath(); x.arc(0, s * .05, s * .18, .3, PI - .3); x.stroke(); break;
+    case 'bflyS': [-1, 1].forEach(d => { x.beginPath(); x.ellipse(d * s * .42, -s * .25, s * .4, s * .34, d * .5, 0, 7); x.fill(); x.beginPath(); x.ellipse(d * s * .34, s * .35, s * .28, s * .24, -d * .5, 0, 7); x.fill(); });
+      x.fillStyle = W; [-1, 1].forEach(d => circ(d * s * .45, -s * .28, s * .1)); x.fillStyle = color; x.strokeStyle = W; x.lineWidth = s * .05; x.beginPath(); x.ellipse(0, 0, s * .1, s * .55, 0, 0, 7); x.fill(); x.stroke();
+      x.strokeStyle = color; x.lineWidth = s * .06; x.lineCap = 'round'; x.beginPath(); x.moveTo(-s * .04, -s * .5); x.quadraticCurveTo(-s * .2, -s * .85, -s * .35, -s * .9); x.moveTo(s * .04, -s * .5); x.quadraticCurveTo(s * .2, -s * .85, s * .35, -s * .9); x.stroke(); break;
     default: return false;
   }
   return true;
@@ -156,6 +164,16 @@ function extSticker(x, kind, col, color, ell, K) {
     case 'ferris': ell(0, -.2, .65, .65, null, '#a78bfa', .07); for (let i = 0; i < 8; i++) { const a = i * PI / 4; line([[0, -.2], [Math.cos(a) * .65, -.2 + Math.sin(a) * .65]], '#c4b5fd', .03); rr(Math.cos(a) * .65 - .1, -.2 + Math.sin(a) * .65, .2, .16, .04, ['#f472b6', '#60a5fa', '#facc15', '#34d399'][i % 4]); }
       ell(0, -.2, .09, .09, '#7c3aed'); line([[0, -.2], [-.4, .95]], '#7c3aed', .07); line([[0, -.2], [.4, .95]], '#7c3aed', .07); break;
     case 'flagline': x.beginPath(); x.moveTo(-.95, -.4); x.quadraticCurveTo(0, .1, .95, -.4); x.strokeStyle = '#94a3b8'; x.lineWidth = .03; x.stroke(); for (let i = 0; i < 6; i++) { const t = (i + .5) / 6, px = -.95 + t * 1.9, py = -.4 + 4 * t * (1 - t) * .25; poly([[px - .13, py], [px + .13, py], [px, py + .38]], ['#f472b6', '#60a5fa', '#facc15', '#34d399', '#a78bfa', '#fb923c'][i]); } break;
+    /* 무지개 나라 */
+    case 'rbcrown': poly([[-.8, .35], [-.85, -.45], [-.45, -.05], [0, -.65], [.45, -.05], [.85, -.45], [.8, .35]], '#fde047', '#ca8a04', .05); rr(-.82, .25, 1.64, .28, .08, '#facc15', '#ca8a04', .04);
+      ['#ff5a5f', '#ff9f43', '#6bcb77', '#4dabf7', '#b37bff'].forEach((c, i) => ell(-.6 + i * .3, .39, .08, .08, c)); [[-.85, -.5, '#ff5a5f'], [0, -.72, '#4dabf7'], [.85, -.5, '#b37bff']].forEach(q => ell(q[0], q[1], .1, .1, q[2], '#fff', .03)); break;
+    case 'rbbow': { const C = ['#ff5a5f', '#ff9f43', '#ffd93d', '#6bcb77', '#4dabf7', '#b37bff']; [-1, 1].forEach(d => { x.save(); x.beginPath(); x.moveTo(0, 0); x.quadraticCurveTo(d * .55, -.75, d * .95, -.35); x.quadraticCurveTo(d * 1.05, .1, d * .95, .4); x.quadraticCurveTo(d * .55, .7, 0, 0); x.closePath(); x.clip();
+        C.forEach((c, i) => { x.fillStyle = c; x.fillRect(-1.1, -.8 + i * .22, 2.2, .23); }); x.restore(); x.beginPath(); x.moveTo(0, 0); x.quadraticCurveTo(d * .55, -.75, d * .95, -.35); x.quadraticCurveTo(d * 1.05, .1, d * .95, .4); x.quadraticCurveTo(d * .55, .7, 0, 0); x.strokeStyle = 'rgba(0,0,0,.2)'; x.lineWidth = .04; x.stroke(); });
+      ell(0, 0, .17, .2, '#ec4899', 'rgba(0,0,0,.2)', .03); break; }
+    case 'heartglasses': [-1, 1].forEach(d => { heartPath(x, d * .45, .02, .38); x.fillStyle = '#f472b6'; x.fill(); x.strokeStyle = '#be185d'; x.lineWidth = .05; x.stroke(); heartPath(x, d * .45, .03, .24); x.fillStyle = 'rgba(253,224,239,.95)'; x.fill(); });
+      line([[-.12, -.08], [.12, -.08]], '#be185d', .06); line([[-.86, -.1], [-.98, -.2]], '#be185d', .05); line([[.86, -.1], [.98, -.2]], '#be185d', .05); break;
+    case 'rbheart': { heartPath(x, 0, .02, .82); x.save(); x.clip(); ['#ff5a5f', '#ff9f43', '#ffd93d', '#6bcb77', '#4dabf7', '#6c63ff', '#b37bff'].forEach((c, i) => { x.fillStyle = c; x.fillRect(-1.2, -.95 + i * .27, 2.4, .28); }); x.restore();
+      heartPath(x, 0, .02, .82); x.strokeStyle = 'rgba(0,0,0,.18)'; x.lineWidth = .04; x.stroke(); ell(-.35, -.3, .1, .14, 'rgba(255,255,255,.6)'); break; }
     default: return false;
   }
   return true;
