@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>색칠하기 · 색칠 놀이 나라</title>
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/tablet.css?v=20261211b">
+<link rel="stylesheet" href="css/tablet.css?v=20261211c">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#2b59c3">
@@ -39,7 +39,7 @@
     <button class="mkx" id="mkClose" aria-label="닫기">×</button>
     <div id="mkDraw" class="mkstep">
       <h3>선으로 그림을 그려 주세요</h3>
-      <p class="mkhint">선이 빙 둘러 닫혀야 그 안을 칠할 수 있어요. 다 그리고 '다음'을 누르면 바깥선의 끊긴 곳을 이어 줘요.</p>
+      <p class="mkhint">선이 빙 둘러 닫혀야 그 안을 칠할 수 있어요. '칸 보기'를 누르면 칠할 수 있는 칸에 색이 들어가요.</p>
       <div class="mkwrap"><canvas id="mkView" width="1200" height="840"></canvas></div>
       <div class="mkbtns">
         <span class="mktools"><button id="mkPen" class="on">✏️ 그리기</button><button id="mkEraser">🧽 지우개</button><button id="mkUndo">↶ 되돌리기</button><button id="mkClear">🗑️ 다 지우기</button><button id="mkRegions">🎨 칸 보기</button></span>
@@ -50,7 +50,7 @@
       <div class="mksave"><canvas id="mkPrev" width="420" height="300"></canvas>
         <div class="mkform"><label>이름 <input id="mkName" maxlength="20" placeholder="내 그림"></label>
           <div id="mkMoves" class="mkmoves"><button data-m="walk,hop" class="on">걷기·깡총</button><button data-m="walk,jump">걷기·점프</button><button data-m="run,walk">달리기</button><button data-m="hop">깡총깡총</button><button data-m="flap">날기</button><button data-m="swim">둥실둥실</button></div>
-          <button id="mkFlip">↔ 보는 방향 바꾸기</button><button id="mkFixT" class="hidden">🩹 이어 준 곳 빼기</button></div></div>
+          <button id="mkFlip">↔ 보는 방향 바꾸기</button></div></div>
       <div class="mkbtns"><button id="mkBack2">‹ 이전</button><button class="go" id="mkSaveBtn">저장하기 ✓</button></div>
     </div>
   </div>
@@ -146,15 +146,15 @@
   <button class="close" id="setClose">닫기</button>
 </div></div>
 
-<script src="js/compat.js?v=20261211b"></script>
+<script src="js/compat.js?v=20261211c"></script>
 <script src="vendor/three.min.js"></script>
 <script src="vendor/GLTFLoader.js"></script>
 <script src="vendor/SkeletonUtils.js"></script>
 <script src="vendor/mqtt.min.js"></script>
-<script src="js/link.js?v=20261211b"></script>
-<script src="js/core.js?v=20261211b"></script>
-<script src="js/stickers2.js?v=20261211b"></script>
-<script src="js/tablet.js?v=20261211b"></script>
-<script src="js/maker.js?v=20261211b"></script>
+<script src="js/link.js?v=20261211c"></script>
+<script src="js/core.js?v=20261211c"></script>
+<script src="js/stickers2.js?v=20261211c"></script>
+<script src="js/tablet.js?v=20261211c"></script>
+<script src="js/maker.js?v=20261211c"></script>
 </body>
 </html>
