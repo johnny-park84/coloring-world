@@ -253,7 +253,7 @@ html.sea .themeBtn,html.space .themeBtn,html.seol .themeBtn,html.dino .themeBtn,
 .mkbig{flex:1;display:flex;gap:24px;align-items:center;justify-content:center}
 .mkbig button{width:min(36vw,340px);height:min(36vw,240px);border-radius:28px;background:#fff;color:var(--ink);font-size:28px;box-shadow:0 8px 0 var(--deep)}
 .mkwrap{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.12);border-radius:20px;overflow:hidden}
-.mkwrap canvas{max-width:100%;max-height:100%;background:#fff;border-radius:10px;touch-action:none}
+.mkwrap canvas{max-width:100%;max-height:100%;cursor:crosshair;background:#fff;border-radius:10px;touch-action:none}
 .mkbusy{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.85);font-size:28px;color:var(--ink)}
 .mkbusy.hidden{display:none}
 .mkbtns{display:flex;align-items:center;gap:10px;flex-wrap:wrap}

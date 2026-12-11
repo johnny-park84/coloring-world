@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>색칠하기 · 색칠 놀이 나라</title>
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/tablet.css?v=20261208a">
+<link rel="stylesheet" href="css/tablet.css?v=20261211a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#2b59c3">
@@ -28,34 +28,24 @@
     <div class="carousel" id="car2d"></div>
     <div class="carousel hidden" id="car3d"></div>
     <div class="mineRow"><span class="mineLab">내가 만든 도안</span>
-      <div class="carousel mineCar" id="carMine"><button class="tcard makeCard" id="makeCard"><span class="plus">+</span><span>그림 사진으로<br>도안 만들기</span></button></div>
+      <div class="carousel mineCar" id="carMine"><button class="tcard makeCard" id="makeCard"><span class="plus">+</span><span>직접 그려서<br>도안 만들기</span></button></div>
     </div>
   </div>
 </section>
 
 <!-- 2. 색칠하기 -->
-<div id="makeDlg" class="mkdlg hidden" role="dialog" aria-label="그림 사진으로 도안 만들기">
+<div id="makeDlg" class="mkdlg hidden" role="dialog" aria-label="직접 그려서 도안 만들기">
   <div class="mkpanel">
     <button class="mkx" id="mkClose" aria-label="닫기">×</button>
-    <div id="mkPick" class="mkstep">
-      <h3>아이 그림 사진으로 도안을 만들어요</h3>
-      <p class="mkhint">흰 종이에 진하게 그린 그림이 가장 잘 돼요.</p>
-      <div class="mkbig"><button id="mkCam">📷 사진 찍기</button><button id="mkAlbum">🖼️ 앨범에서 고르기</button></div>
-      <input type="file" id="mkFileCam" accept="image/*" capture="environment" hidden><input type="file" id="mkFile" accept="image/*" hidden>
-    </div>
-    <div id="mkCrop" class="mkstep hidden">
-      <h3>그림 부분만 손가락으로 네모를 그려 주세요</h3>
-      <div id="mkCropWrap" class="mkwrap"><canvas id="mkCropC"></canvas></div>
-      <div class="mkbtns"><button id="mkRepick">‹ 다시 고르기</button><button class="go" id="mkToEdit">다음 ›</button></div>
-    </div>
-    <div id="mkEdit" class="mkstep hidden">
-      <h3>끊긴 곳은 이어 주고, 삐져나온 선은 지워 주세요</h3>
-      <div class="mkwrap"><canvas id="mkView"></canvas><canvas id="mkEditC" hidden></canvas><div id="mkBusy" class="mkbusy hidden">도안을 만드는 중이에요…</div></div>
-      <div class="mkbtns"><button id="mkBack">‹ 이전</button>
-        <span class="mktools"><button id="mkPen" class="on">✏️ 선 긋기</button><button id="mkEraser">🧽 지우개</button><button id="mkUndo">↶ 되돌리기</button><button id="mkRegions">🎨 칸 보기</button><button id="mkLight">연한 선도 찾기</button></span>
+    <div id="mkDraw" class="mkstep">
+      <h3>선으로 그림을 그려 주세요</h3>
+      <p class="mkhint">선이 빙 둘러 닫혀야 그 안을 칠할 수 있어요. 선 끝이 가까우면 저절로 이어 줘요.</p>
+      <div class="mkwrap"><canvas id="mkView" width="1200" height="840"></canvas></div>
+      <div class="mkbtns">
+        <span class="mktools"><button id="mkPen" class="on">✏️ 그리기</button><button id="mkEraser">🧽 지우개</button><button id="mkUndo">↶ 되돌리기</button><button id="mkClear">🗑️ 다 지우기</button><button id="mkRegions">🎨 칸 보기</button></span>
         <button class="go" id="mkToSave">다음 ›</button></div>
     </div>
-    <div id="mkSave" class="mkstep hidden">
+<div id="mkSave" class="mkstep hidden">
       <h3>이름과 움직임을 정해 주세요</h3>
       <div class="mksave"><canvas id="mkPrev" width="420" height="300"></canvas>
         <div class="mkform"><label>이름 <input id="mkName" maxlength="20" placeholder="내 그림"></label>
@@ -156,15 +146,15 @@
   <button class="close" id="setClose">닫기</button>
 </div></div>
 
-<script src="js/compat.js?v=20261208a"></script>
+<script src="js/compat.js?v=20261211a"></script>
 <script src="vendor/three.min.js"></script>
 <script src="vendor/GLTFLoader.js"></script>
 <script src="vendor/SkeletonUtils.js"></script>
 <script src="vendor/mqtt.min.js"></script>
-<script src="js/link.js?v=20261208a"></script>
-<script src="js/core.js?v=20261208a"></script>
-<script src="js/stickers2.js?v=20261208a"></script>
-<script src="js/tablet.js?v=20261208a"></script>
-<script src="js/maker.js?v=20261208a"></script>
+<script src="js/link.js?v=20261211a"></script>
+<script src="js/core.js?v=20261211a"></script>
+<script src="js/stickers2.js?v=20261211a"></script>
+<script src="js/tablet.js?v=20261211a"></script>
+<script src="js/maker.js?v=20261211a"></script>
 </body>
 </html>
