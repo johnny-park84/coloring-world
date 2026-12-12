@@ -280,7 +280,7 @@ function loop(){
 /* 저장된 친구들 다시 불러오기 (처음이면 예시 친구들) */
 function restoreCrew(){
  if(!saved.length){demo=true;TPL.forEach(t=>{if(!t.custom)addCreature(t,sampleCanvas(t),false)});return}
- saved.forEach(s=>{const t=TPL.find(x=>x.id===s.t);if(!t)return;const im=new Image();
+ saved.forEach(s=>{const t=TPL.find(x=>x.id===s.t)||(typeof OLD_TPL!=='undefined'&&TPL.find(x=>x.id===OLD_TPL[s.t]));if(!t)return;const im=new Image();
   im.onload=()=>{if(!s.glit){addCreature(t,im,false,null,s.av);return}const gi=new Image();gi.onload=()=>addCreature(t,im,false,toCanvas(gi),s.av);gi.onerror=()=>addCreature(t,im,false,null,s.av);gi.src=s.glit};im.src=s.img});
 }
 function toCanvas(im){const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(im,0,0,W,H);return c}

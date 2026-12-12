@@ -9,35 +9,11 @@ const mir=d=>d.replace(/(-?\d+(\.\d+)?) (-?\d+(\.\d+)?)/g,(m,x,_,y)=>`${1000-x} 
 /* 도안: shapes = 실루엣(칠할 수 있는 몸), lines = 안쪽 선, dots = 까만 점 */
 const wingU='M490 330C380 120 130 110 150 280C160 380 330 410 490 385Z';
 const wingL='M490 400C330 400 200 470 260 590C310 680 440 610 490 460Z';
+/* 기본 도안도 모두 손그림 그림 도안(drawings 폴더)으로 바뀌었어요. 예전 코드 도안 이름은 TV가 기억한 친구를 되살릴 때만 써요. */
 const TPL=[
- {id:'fish',name:'물고기',kind:0,w:3.6,foot:0,
-  shapes:['M335 375L130 215Q175 375 130 535Z','M450 228Q540 85 690 236Z','M500 520Q565 625 645 526Z',E(560,375,262,172)],
-  lines:['M660 250Q620 375 660 500','M520 215Q480 375 520 535','M400 245Q370 375 400 505','M810 398Q792 418 768 410'],
-  dots:[C(722,330,13)],rings:[C(722,330,30)]},
- {id:'car',name:'자동차',kind:2,w:4.2,foot:572,
-  shapes:['M120 470L120 385Q120 342 170 337L300 330L390 212Q405 192 440 192L640 192Q675 192 695 217L790 330L870 340Q902 345 902 392L902 470Q902 492 880 492L140 492Q120 492 120 470Z',C(280,490,80),C(740,490,80)],
-  lines:['M410 330L468 228L540 228L540 330Z','M578 330L578 228L658 228L738 330Z','M560 345L560 470','M600 375L640 375',C(280,490,36),C(740,490,36),E(878,385,16,26),'M120 420L902 420'],
-  dots:[],rings:[]},
- {id:'dino',name:'공룡',kind:3,w:4.4,foot:642,
-  shapes:['M235 420C140 430 90 470 38 545C120 522 190 505 262 502Z','M270 500L330 500L330 625Q330 642 312 642L288 642Q270 642 270 625Z','M350 500L410 500L410 625Q410 642 392 642L368 642Q350 642 350 625Z','M480 500L540 500L540 625Q540 642 522 642L498 642Q480 642 480 625Z','M560 490L620 490L620 625Q620 642 602 642L578 642Q560 642 560 625Z',
-   'M560 360C640 300 660 200 700 150C722 115 800 110 830 140C852 165 832 196 792 200C760 205 740 232 722 282C692 362 662 420 622 462Z',E(430,430,232,142)],
-  lines:['M240 480Q430 560 640 470',C(380,360,30),C(470,330,24),C(300,400,22),'M795 172Q810 182 822 168',C(560,400,26)],
-  dots:[C(785,150,10)],rings:[]},
- {id:'bear',name:'곰',kind:3,w:4.4,foot:642,legY:560,
-  shapes:[C(234,440,28),'M268 556L336 556L338 620Q339 642 316 642L284 642Q265 642 266 620Z','M348 556L416 556L418 620Q419 642 396 642L364 642Q345 642 346 620Z','M478 556L546 556L548 620Q549 642 526 642L494 642Q475 642 476 620Z','M558 556L626 556L628 620Q629 642 606 642L574 642Q555 642 556 620Z',
-   C(636,226,42),C(764,222,42),E(440,470,212,136),C(702,332,120),E(800,374,54,42)],
-  lines:[C(636,226,20),C(764,222,20),E(718,384,22,13),'M834 376Q832 398 812 394','M834 376Q840 396 856 390',
-   'M470 590Q560 612 620 572','M284 632Q294 622 304 632','M364 632Q374 622 384 632','M494 632Q504 622 514 632','M574 632Q584 622 594 632'],
-  dots:[C(736,304,14),E(840,356,19,14)],rings:[]},
- {id:'turtle',name:'거북이',kind:3,w:4.4,foot:642,run:true,legY:536,
-  shapes:['M226 522L150 534L228 546Z','M268 540L332 540L336 616Q338 642 314 642L280 642Q260 642 264 616Z','M350 540L414 540L418 616Q420 642 396 642L362 642Q342 642 346 616Z','M478 540L542 540L546 616Q548 642 524 642L490 642Q470 642 474 616Z','M558 540L622 540L626 616Q628 642 604 642L570 642Q550 642 554 616Z',
-   'M632 506C660 492 688 468 700 432L766 448C758 492 726 530 672 546Z',E(788,360,112,96),'M786 270Q752 236 734 252Q744 282 786 272Z','M792 262Q822 222 846 236Q838 268 792 266Z',
-   'M205 508L680 508Q692 528 666 546L222 546Q194 528 205 508Z','M225 508C235 350 330 255 445 255C565 255 655 350 660 508Z'],
-  lines:['M445 316 L499 347 L499 409 L445 440 L391 409 L391 347Z','M445 316L445 253','M499 347L578 301','M499 409L662 503','M445 440L445 510','M391 409L223 506','M391 347L313 302','M300 508L300 546','M375 508L375 546','M520 508L520 546','M595 508L595 546','M812 398Q845 420 874 388','M789 272L789 252',
-   'M282 630Q290 620 298 630','M364 630Q372 620 380 630','M492 630Q500 620 508 630','M572 630Q580 620 588 630'],
-  dots:[C(822,344,14),C(884,352,5)],rings:[C(815,340,31)]},
 ];
 const S=Math.sin,PI=Math.PI;
+const OLD_TPL={fish:'d-물고기.png',car:'d-자동차.png',dino:'d-공룡.png',bear:'d-곰.png',turtle:'d-거북이.png'};
 const PARTS={
  fish:[{s:[3],pv:[560,375],R:.55},
   {s:[0],pv:[340,375],R:.1,a:(g,t)=>g.rotation.y=S(t*7)*.55},
@@ -282,12 +258,12 @@ function buildDrawing(im,m){
  const bodyG=body.slice();for(let it=0;it<3;it++){const b2=bodyG.slice();for(let i=0;i<N;i++)if(bodyG[i]){const X=i%W;if(X>0)b2[i-1]=1;if(X<W-1)b2[i+1]=1;if(i>=W)b2[i-W]=1;if(i+W<N)b2[i+W]=1}bodyG.set(b2)}
  const img={lines:mk(i=>L2[i]&&!out[i]?LINE:0),mask:mk(i=>bodyG[i]?LINE:0)};img.ilines=img.lines;img.imask=img.mask;
  img.sample=mk(i=>id[i]?hex(DRAW_PAL[id[i]%DRAW_PAL.length]):0);
- const mvs=(Array.isArray(m.move)?m.move:[m.move||'walk']).map(String),mv=mvs[0],kind=mvs.indexOf('swim')>=0?0:mvs.indexOf('flap')>=0?1:3;
+ const mvs=(Array.isArray(m.move)?m.move:[m.move||'walk']).map(String),mv=mvs[0],kind=mvs.indexOf('swim')>=0?0:mvs.indexOf('flap')>=0?1:mvs.indexOf('drive')>=0?2:3;
  /* 다리 움직이기: legs 값은 그림 파일 픽셀 기준 {y:다리 시작 높이, split:[다리 사이 경계 x 3개], from:x, to:x} */
  let legY=900,legB=null,legR=null;const ox=(W-dw)/2,oy=(H-dh)/2,tx=x=>{const X=ox+x*s;return m.flip?W-X:X};
  if(m.legs&&kind===3){const g=m.legs;legY=oy+g.y*s;legB=(g.split||[]).map(tx).sort((a,b)=>a-b);while(legB.length<3)legB.push(1e4);
   const r=[tx(g.from!=null?g.from:0),tx(g.to!=null?g.to:iw)].sort((a,b)=>a-b);legR=r}
- return {id:'d-'+m.file,name:m.name||m.file,kind,w:m.w||4.2,foot:kind===3?maxY:0,hop:mv==='hop',run:mv==='run',moves:kind===3?mvs:null,legY,legB,legR,legFoot:legB?maxY:0,legA:m.legs&&m.legs.swing||.3,raster:true,drawn:true,
+ return {id:'d-'+m.file,name:m.name||m.file,kind,w:m.w||4.2,foot:kind===3||kind===2?maxY:0,hop:mv==='hop',run:mv==='run',moves:kind===3?mvs:null,legY,legB,legR,legFoot:legB?maxY:0,legA:m.legs&&m.legs.swing||.3,raster:true,drawn:true,
   shapes:[],lines:[],dots:[],rings:[],P:[],L:[],D:[],R:[],img};
 }
 function loadFolderDrawings(onEach){

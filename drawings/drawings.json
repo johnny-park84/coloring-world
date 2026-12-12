@@ -12,5 +12,10 @@
 {"file": "비행기.png", "name": "비행기", "move": "swim"},
 {"file": "날개 공룡.png", "name": "날개 공룡", "move": "swim", "flip": true},
 {"file": "하트 가시 공룡.png", "name": "하트 가시 공룡", "move": ["walk", "jump"], "flip": true, "legs": {"y": 455, "split": [222, 450, 595], "from": 60, "to": 730}},
-{"file": "오토바이.png", "name": "오토바이", "move": ["run", "walk"]}
+{"file": "오토바이.png", "name": "오토바이", "move": ["run", "walk"]},
+{"file": "물고기.png", "name": "물고기", "move": ["swim"], "w": 3.6},
+{"file": "자동차.png", "name": "자동차", "move": ["drive"], "w": 4.2},
+{"file": "공룡.png", "name": "공룡", "move": ["walk", "jump"], "w": 4.4, "legs": {"y": 522, "split": [358, 474, 589], "from": 272, "to": 672}},
+{"file": "곰.png", "name": "곰", "move": ["walk", "hop"], "w": 4.4, "legs": {"y": 481, "split": [186, 302, 417], "from": 98, "to": 505}},
+{"file": "거북이.png", "name": "거북이", "move": ["run", "walk"], "w": 4.4, "legs": {"y": 379, "split": [252, 368, 482], "from": 161, "to": 570}}
 ]
