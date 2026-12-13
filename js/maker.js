@@ -2,6 +2,7 @@
  * 흰 판에 같은 굵기의 검은 선으로 그려요 (지우개, 되돌리기, 다 지우기, 칸 보기).
  * 선은 그린 그대로 저장해요. 칸 보기로 칠할 칸이 닫혔는지 확인할 수 있어요.
  * 그다음 이름과 움직임을 정하고 저장.
+ * 내 도안 카드를 길게 누르면 그 그림을 다시 열어 고칠 수 있어요.
  * 만든 도안은 이 기기에만 저장돼요 (localStorage 'cw-mydraw'). TV로 보낼 때는 도안 그림도 함께 보내요. */
 (function () {
   const KEY = 'cw-mydraw';
@@ -19,13 +20,13 @@
       im.onerror = () => ok(null); im.src = m.png;
     });
   }
-  function addMineCard(t) {
+  function addMineCard(t, before) {
     const old = TPL.findIndex(x => x.id === t.id); if (old >= 0) TPL.splice(old, 1);
     TPL.push(t);
     const b = document.createElement('button'); b.className = 'tcard mine'; b.dataset.id = t.id;
     b.innerHTML = '<canvas width="500" height="375"></canvas><span></span><i class="delMine" aria-label="지우기">×</i>';
     b.querySelector('span').textContent = t.name;
-    const plus = q('#makeCard'); carM.insertBefore(b, plus.nextSibling);
+    const plus = q('#makeCard'); carM.insertBefore(b, before || plus.nextSibling);
     drawCard(b, t);
   }
   let p = Promise.resolve();
@@ -52,10 +53,39 @@
   let hist = [], showRegions = false;
   function blank() { ex.fillStyle = '#fff'; ex.fillRect(0, 0, W, H); }
   blank();
-  q('#makeCard').addEventListener('click', e => {
-    e.stopPropagation(); dlg.classList.remove('hidden'); go('mkDraw');
-    blank(); hist = []; showRegions = false; q('#mkRegions').classList.remove('on'); setTool('pen'); paintEdit();
-  }, true);
+  let editing = null; /* 고치는 중인 내 도안 (새로 만들 때는 null) */
+  function openMaker(m) {
+    editing = m || null; dlg.classList.remove('hidden'); go('mkDraw');
+    blank(); hist = []; showRegions = false; q('#mkRegions').classList.remove('on'); setTool('pen');
+    q('#mkTitle').textContent = m ? '그림을 고쳐 주세요' : '선으로 그림을 그려 주세요';
+    q('#mkName').value = m ? m.name : '';
+    setMove(m ? m.move : ['walk', 'hop']); flip = !!(m && m.flip);
+    if (!m) { paintEdit(); return; }
+    const im = new Image();
+    im.onload = () => { /* 가운데에 놓고, 판보다 크면 줄여요 */
+      const s = Math.min(1, (W - 40) / im.width, (H - 40) / im.height), w = im.width * s, h = im.height * s;
+      ex.drawImage(im, (W - w) / 2, (H - h) / 2, w, h); paintEdit();
+    };
+    im.src = m.png;
+  }
+  q('#makeCard').addEventListener('click', e => { e.stopPropagation(); openMaker(null); }, true);
+
+  /* 내 도안 카드를 길게 누르면 고치기 */
+  let lp = null, lpFired = false;
+  carM.addEventListener('pointerdown', e => {
+    const card = e.target.closest('.tcard.mine'); if (!card || e.target.closest('.delMine')) return;
+    lpFired = false; card.classList.add('press');
+    lp = { card: card, x: e.clientX, y: e.clientY, tm: setTimeout(() => {
+      card.classList.remove('press'); lpFired = true; const id = card.dataset.id, m = mine.find(z => 'd-' + z.file === id); lp = null;
+      if (m) { if (navigator.vibrate) try { navigator.vibrate(30); } catch (er) {} openMaker(m); }
+    }, 600) };
+  });
+  const lpCancel = () => { if (!lp) return; clearTimeout(lp.tm); lp.card.classList.remove('press'); lp = null; };
+  carM.addEventListener('pointermove', e => { if (lp && Math.hypot(e.clientX - lp.x, e.clientY - lp.y) > 12) lpCancel(); });
+  window.addEventListener('pointerup', lpCancel); window.addEventListener('pointercancel', lpCancel);
+  carM.addEventListener('contextmenu', e => { if (e.target.closest('.tcard.mine')) e.preventDefault(); });
+  /* 길게 누른 뒤 손을 떼도 색칠 화면이 열리지 않게 */
+  carM.addEventListener('click', e => { if (lpFired) { lpFired = false; e.stopPropagation(); e.preventDefault(); } }, true);
   q('#mkClose').onclick = () => dlg.classList.add('hidden');
 
   /* ---------- 도구 ---------- */
@@ -127,9 +157,12 @@
 
   /* ---------- 이름, 움직임, 저장 ---------- */
   let move = ['walk', 'hop'], flip = false;
-  document.querySelectorAll('#mkMoves button').forEach(b => b.onclick = () => {
-    document.querySelectorAll('#mkMoves button').forEach(z => z.classList.remove('on')); b.classList.add('on'); move = b.dataset.m.split(',');
-  });
+  function setMove(mv) {
+    const key = [].concat(mv || ['walk', 'hop']).join(','); let hit = null;
+    document.querySelectorAll('#mkMoves button').forEach(z => { const on = z.dataset.m === key; z.classList.toggle('on', on); if (on) hit = z; });
+    if (!hit) { const f = q('#mkMoves button'); f.classList.add('on'); move = f.dataset.m.split(','); } else move = key.split(',');
+  }
+  document.querySelectorAll('#mkMoves button').forEach(b => b.onclick = () => setMove(b.dataset.m.split(',')));
   q('#mkFlip').onclick = () => { flip = !flip; drawSavePrev(); };
   function trimmed(src) {
     src = src || ec;
@@ -147,8 +180,16 @@
     const t = trimmed(); if (!t) { toast('선이 없어요'); return; }
     const name = (q('#mkName').value || '').trim() || ('내 그림 ' + (mine.length + 1));
     const m = { file: 'u' + Date.now(), name: name.slice(0, 20), move: move, flip: flip, png: t.toDataURL('image/png') };
-    mine.push(m);
-    if (!saveAll()) { mine.pop(); toast('저장할 공간이 부족해요. 안 쓰는 내 도안을 지워 주세요'); return; }
-    toTpl(m).then(tp => { if (!tp) { toast('도안을 만들지 못했어요'); return; } addMineCard(tp); carM.scrollLeft = 0; dlg.classList.add('hidden'); q('#mkName').value = ''; toast('내 도안이 생겼어요!'); });
+    /* 고친 도안은 새 이름표(file)로 바꿔 넣어요. 그래야 TV도 새 그림으로 알아봐요 */
+    const ed = editing, at = ed ? mine.indexOf(ed) : -1;
+    if (at >= 0) mine[at] = m; else mine.push(m);
+    if (!saveAll()) { if (at >= 0) mine[at] = ed; else mine.pop(); toast('저장할 공간이 부족해요. 안 쓰는 내 도안을 지워 주세요'); return; }
+    toTpl(m).then(tp => {
+      if (!tp) { toast('도안을 만들지 못했어요'); return; }
+      const oldCard = at >= 0 ? carM.querySelector('.tcard.mine[data-id="' + CSS.escape('d-' + ed.file) + '"]') : null;
+      addMineCard(tp, oldCard);
+      if (oldCard) { oldCard.remove(); const i = TPL.findIndex(x => x.id === 'd-' + ed.file); if (i >= 0) TPL.splice(i, 1); } else carM.scrollLeft = 0;
+      dlg.classList.add('hidden'); q('#mkName').value = ''; editing = null; toast(at >= 0 ? '도안을 고쳤어요!' : '내 도안이 생겼어요!');
+    });
   };
 })();

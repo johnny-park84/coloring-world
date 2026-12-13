@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>색칠하기 · 색칠 놀이 나라</title>
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/tablet.css?v=20261212a">
+<link rel="stylesheet" href="css/tablet.css?v=20261213a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#2b59c3">
@@ -27,7 +27,7 @@
   <div class="rows">
     <div class="carousel" id="car2d"></div>
     <div class="carousel hidden" id="car3d"></div>
-    <div class="mineRow"><span class="mineLab">내가 만든 도안</span>
+    <div class="mineRow"><span class="mineLab">내가 만든 도안 <small>(길게 누르면 고칠 수 있어요)</small></span>
       <div class="carousel mineCar" id="carMine"><button class="tcard makeCard" id="makeCard"><span class="plus">+</span><span>직접 그려서<br>도안 만들기</span></button></div>
     </div>
   </div>
@@ -38,7 +38,7 @@
   <div class="mkpanel">
     <button class="mkx" id="mkClose" aria-label="닫기">×</button>
     <div id="mkDraw" class="mkstep">
-      <h3>선으로 그림을 그려 주세요</h3>
+      <h3 id="mkTitle">선으로 그림을 그려 주세요</h3>
       <p class="mkhint">선이 빙 둘러 닫혀야 그 안을 칠할 수 있어요. '칸 보기'를 누르면 칠할 수 있는 칸에 색이 들어가요.</p>
       <div class="mkwrap"><canvas id="mkView" width="1200" height="840"></canvas></div>
       <div class="mkbtns">
@@ -146,15 +146,15 @@
   <button class="close" id="setClose">닫기</button>
 </div></div>
 
-<script src="js/compat.js?v=20261212a"></script>
+<script src="js/compat.js?v=20261213a"></script>
 <script src="vendor/three.min.js"></script>
 <script src="vendor/GLTFLoader.js"></script>
 <script src="vendor/SkeletonUtils.js"></script>
 <script src="vendor/mqtt.min.js"></script>
-<script src="js/link.js?v=20261212a"></script>
-<script src="js/core.js?v=20261212a"></script>
-<script src="js/stickers2.js?v=20261212a"></script>
-<script src="js/tablet.js?v=20261212a"></script>
-<script src="js/maker.js?v=20261212a"></script>
+<script src="js/link.js?v=20261213a"></script>
+<script src="js/core.js?v=20261213a"></script>
+<script src="js/stickers2.js?v=20261213a"></script>
+<script src="js/tablet.js?v=20261213a"></script>
+<script src="js/maker.js?v=20261213a"></script>
 </body>
 </html>
