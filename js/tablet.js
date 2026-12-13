@@ -52,7 +52,7 @@ function openTpl(t){
  lctx.clearRect(0,0,W,H);drawLines(lctx,t,7);labels=null;clearRegions();
  pctx.clearRect(0,0,W,H);glX.clearRect(0,0,W,H);stX.clearRect(0,0,W,H);glPts=[];
  const w=work[t.id];if(w){pctx.putImageData(w.p,0,0);glX.putImageData(w.g,0,0);stX.putImageData(w.s,0,0);glPts=w.pts.slice()}
- refreshGlit();show('scrPaint');
+ refreshGlit();stkChanged();show('scrPaint');
 }
 $('#toSelect').onclick=()=>{if(st.tpl){delete work[st.tpl.id];work[st.tpl.id]={p:pctx.getImageData(0,0,W,H),g:glX.getImageData(0,0,W,H),s:stX.getImageData(0,0,W,H),pts:glPts.slice()};
  /* 칠하다 만 그림은 최근 3개까지만 기억해요 (메모리 아끼기) */
@@ -375,7 +375,16 @@ function commit(){
   else{glX.globalCompositeOperation='source-over';glX.drawImage(clipTo(ggC,gclipC,gclipX),0,0)}
   glX.globalCompositeOperation='source-over';
  }
+ refreshStk();
 }
+/* 스티커는 선보다 위에 보여요: 칠한 그림에서 스티커 자리만 오려 선 위 캔버스에 그려요 (TV로 보낼 때도 같은 순서) */
+const skX=$('#cStk').getContext('2d');let stkAny=false;
+function refreshStk(){
+ const pv=drawing&&st.mode==='sticker';skX.clearRect(0,0,W,H);if(!stkAny&&!pv)return;
+ if(stkAny){skX.globalCompositeOperation='source-over';skX.drawImage(cP,0,0);skX.globalCompositeOperation='destination-in';skX.drawImage(stC,0,0);skX.globalCompositeOperation='source-over'}
+ if(pv)skX.drawImage(gC,0,0);
+}
+function stkChanged(){stkAny=hasSticker();refreshStk()}
 function refreshGlit(){glData=glX.getImageData(0,0,W,H).data;if(glPts.length)glPts=glPts.filter(p=>{const x=p[0]|0,y=p[1]|0;return x>=0&&y>=0&&x<W&&y<H&&glData[(y*W+x)*4+3]>60})}
 let raf=0;function schedule(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;commit()})}
 let activeId=null;
@@ -398,6 +407,7 @@ paper.addEventListener('pointermove',e=>{if(!drawing||e.pointerId!==activeId)ret
 ['pointerup','pointercancel'].forEach(n=>paper.addEventListener(n,e=>{if(!drawing||e.pointerId!==activeId)return;drawing=false;activeId=null;clearInterval(sprayT);if(raf){cancelAnimationFrame(raf);raf=0}commit();
  if(st.mode==='sticker')sticker(stX,st.sticker,last[0],last[1],STK*(STK_SIZE[st.sticker]||1),'#000');
  if(erasing()){stX.globalCompositeOperation='destination-out';stX.drawImage(clipTo(gC,clipC,clipX),0,0);stX.globalCompositeOperation='source-over'}
+ if(st.mode==='sticker'||erasing())stkChanged();
  if(st.mode==='tool'&&(st.tool==='glitter'||st.tool==='eraser'))refreshGlit()}));
 
 function hasSticker(){const d=stX.getImageData(0,0,W,H).data;for(let i=3;i<d.length;i+=64)if(d[i])return true;return false}
@@ -448,7 +458,7 @@ function launch(){
  link.send(msg);
  fly.className='flying';fly.style.transform='translateY(-130vh) scale(.3) rotate(-14deg)';
  setTimeout(()=>{toast(tvLive()?'TV로 날아갔어요!':'보냈어요! TV가 켜져 있는지 봐 주세요')},450);
- setTimeout(()=>{delete work[st.tpl.id];pctx.clearRect(0,0,W,H);glX.clearRect(0,0,W,H);stX.clearRect(0,0,W,H);glPts=[];sending=false;show('scrSelect')},1700);
+ setTimeout(()=>{delete work[st.tpl.id];pctx.clearRect(0,0,W,H);glX.clearRect(0,0,W,H);stX.clearRect(0,0,W,H);glPts=[];stkChanged();sending=false;show('scrSelect')},1700);
 }
 
 /* ---------- TV 연결 ---------- */

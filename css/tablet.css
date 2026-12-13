@@ -64,7 +64,7 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
 .stage{display:grid;place-items:center;position:relative;min-height:0}
 #paper{position:relative;background:#fff;border-radius:22px;box-shadow:0 10px 0 var(--deep);overflow:hidden;touch-action:none}
 #paper canvas{position:absolute;inset:0;width:100%;height:100%}
-#cLine,#cGlit{pointer-events:none}
+#cLine,#cGlit,#cStk{pointer-events:none}
 .side{display:flex;flex-direction:column;gap:12px;min-height:0}
 .side .box{flex:1;display:flex;flex-direction:column;min-height:0}
 .box{background:rgba(255,255,255,.14);border-radius:18px;padding:10px}
