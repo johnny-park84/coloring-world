@@ -232,6 +232,31 @@ function loadFolderModels(onEach){
    move: walk(걷기) run(달리기) hop(깡총) jump(가끔 점프) swim(헤엄·날기) flap(나비처럼 파닥)
    여러 개는 배열로: ["run","jump"] 달리며 점프, ["walk","hop"] 걷다가 깡총  /  flip:true 면 좌우 뒤집기 */
 const DRAW_PAL=['#fda4af','#fcd34d','#86efac','#93c5fd','#c4b5fd','#f9a8d4','#fdba74','#67e8f9','#bef264','#fca5a5'];
+/* 부릉부릉 도안의 바퀴 찾기: 아래쪽 칸마다 '바닥에 닿은 동그라미'를 하나 그려 보고,
+ * 그 둘레를 따라 선이 거의 다 있으면 바퀴로 봐요. 몸통에 반쯤 겹쳐 그린 바퀴도 찾을 수 있고, 네모난 창문은 빠져요.
+ * 바퀴 안 바퀴통처럼 겹친 동그라미는 큰 것 하나로 봐요. 돌아갈 원 = [가운데 x, y, 반지름(선 포함)] */
+function findWheels(id,nid,minY,maxY,line){
+ const N=W*H,x0=new Int32Array(nid+1).fill(1e9),x1=new Int32Array(nid+1).fill(-1),y0=new Int32Array(nid+1).fill(1e9),y1=new Int32Array(nid+1).fill(-1);
+ for(let i=0;i<N;i++){const r=id[i];if(!r)continue;const x=i%W,y=(i/W)|0;if(x<x0[r])x0[r]=x;if(x>x1[r])x1[r]=x;if(y<y0[r])y0[r]=y;if(y>y1[r])y1[r]=y}
+ const ht=maxY-minY,cand=[];
+ for(let r=1;r<=nid;r++){if(x1[r]<0)continue;const w=x1[r]-x0[r]+1,h=y1[r]-y0[r]+1;
+  if(w<24||h<w*.3||h>w*1.35)continue;
+  const R=w/2,cx=(x0[r]+x1[r])/2,cy=y1[r]-R+.5;if(cy<minY+ht*.4)continue;
+  cand.push([r,cx,cy,R])}
+ const md=new Float32Array(nid+1),cm={};cand.forEach(q=>cm[q[0]]=q);
+ for(let i=0;i<N;i++){const q=cm[id[i]];if(!q)continue;const x=i%W,y=(i/W)|0,d=Math.hypot(x-q[1],y-q[2]);if(d>md[q[0]])md[q[0]]=d}
+ const isL=(x,y)=>{x=Math.round(x);y=Math.round(y);return x>=0&&y>=0&&x<W&&y<H&&line[y*W+x]};
+ const c=[];
+ cand.forEach(q=>{const [r,cx,cy,R]=q;if(md[r]>R*1.12)return;
+  let hit=0;const n=72;for(let k=0;k<n;k++){const a=k/n*Math.PI*2,ca=Math.cos(a),sa=Math.sin(a);
+   for(let dr=0;dr<=10;dr+=2)if(isL(cx+ca*(R+dr),cy+sa*(R+dr))){hit++;break}}
+  if(hit/n>=.85)c.push([cx,cy,R])});
+ c.sort((a,b)=>b[2]-a[2]);const out=[];
+ c.forEach(q=>{if(out.some(o=>Math.hypot(o[0]-q[0],o[1]-q[1])<o[2]))return;out.push(q)});
+ /* 바닥 근처 바퀴만, 왼쪽부터 최대 4개 */
+ const low=out.filter(q=>maxY-(q[1]+q[2])<Math.max(30,ht*.16));
+ return low.slice(0,4).map(q=>[q[0],q[1],q[2]+9]).sort((a,b)=>a[0]-b[0]);
+}
 function buildDrawing(im,m){
  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
  x.fillStyle='#fff';x.fillRect(0,0,W,H);
@@ -263,7 +288,8 @@ function buildDrawing(im,m){
  let legY=900,legB=null,legR=null;const ox=(W-dw)/2,oy=(H-dh)/2,tx=x=>{const X=ox+x*s;return m.flip?W-X:X};
  if(m.legs&&kind===3){const g=m.legs;legY=oy+g.y*s;legB=(g.split||[]).map(tx).sort((a,b)=>a-b);while(legB.length<3)legB.push(1e4);
   const r=[tx(g.from!=null?g.from:0),tx(g.to!=null?g.to:iw)].sort((a,b)=>a-b);legR=r}
- return {id:'d-'+m.file,name:m.name||m.file,kind,w:m.w||4.2,foot:kind===3||kind===2?maxY:0,hop:mv==='hop',run:mv==='run',moves:kind===3?mvs:null,legY,legB,legR,legFoot:legB?maxY:0,legA:m.legs&&m.legs.swing||.3,raster:true,drawn:true,
+ const wheels=kind===2?findWheels(id,nid,minY,maxY,L2):null;
+ return {id:'d-'+m.file,name:m.name||m.file,kind,wheels,w:m.w||4.2,foot:kind===3||kind===2?maxY:0,hop:mv==='hop',run:mv==='run',moves:kind===3?mvs:null,legY,legB,legR,legFoot:legB?maxY:0,legA:m.legs&&m.legs.swing||.3,raster:true,drawn:true,
   shapes:[],lines:[],dots:[],rings:[],P:[],L:[],D:[],R:[],img};
 }
 function loadFolderDrawings(onEach){

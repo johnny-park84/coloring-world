@@ -25,10 +25,10 @@ void main(){vUv=uv;vec3 p=position;float px=uv.x*1000.,py=(1.-uv.y)*750.,z=p.z+u
   for(int i=0;i<8;i++){acc+=wt[i]*(uBR[i]*(q-uBP[i])+uBP[i]+vec3(0.,0.,uBZ[i]));sw+=wt[i];}
   acc+=(1.-sw)*q;p.x=acc.x;p.y=acc.y;z=acc.z;}
  gl_Position=projectionMatrix*modelViewMatrix*vec4(p.x,p.y,z,1.);}`;
-const FS=`uniform sampler2D uMap,uGlit;uniform float uT,uK,uShade,uHasG;varying vec2 vUv;varying float vL;
-vec2 wheel(vec2 pp,vec2 c){vec2 d=pp-c;if(length(d)<84.){float a=-uT*9.;pp=c+mat2(cos(a),sin(a),-sin(a),cos(a))*d;}return pp;}
+const FS=`uniform sampler2D uMap,uGlit;uniform float uT,uK,uShade,uHasG;uniform vec4 uWh[4];varying vec2 vUv;varying float vL;
+vec2 wheel(vec2 pp,vec4 w){if(w.z<1.)return pp;vec2 d=pp-w.xy;if(length(d)<w.z){float a=-uT*9.*84./w.z;pp=w.xy+mat2(cos(a),sin(a),-sin(a),cos(a))*d;}return pp;}
 void main(){vec2 uv=vUv;
- if(uK>1.5&&uK<2.5){vec2 pp=vec2(uv.x*1000.,(1.-uv.y)*750.);pp=wheel(pp,vec2(280.,490.));pp=wheel(pp,vec2(740.,490.));uv=vec2(pp.x/1000.,1.-pp.y/750.);}
+ if(uK>1.5&&uK<2.5){vec2 pp=vec2(uv.x*1000.,(1.-uv.y)*750.);for(int i=0;i<4;i++)pp=wheel(pp,uWh[i]);uv=vec2(pp.x/1000.,1.-pp.y/750.);}
  vec4 c=texture2D(uMap,uv);if(c.a<.5)discard;vec3 col=min(c.rgb*uShade*vL,1.);
  if(uHasG>.5){float gm=texture2D(uGlit,uv).r;vec2 GR=vec2(22.,16.5);vec2 gg=uv*GR;vec2 cell=floor(gg);
   float h=fract(sin(dot(cell,vec2(12.9898,78.233)))*43758.5453);vec2 o=(vec2(fract(h*13.7),fract(h*7.3))-.5)*.5;vec2 f=fract(gg)-.5-o;
@@ -160,9 +160,11 @@ function addCreature(t,img,fresh,glit,av){
  if(!t)return;if(t.kind===4)return addModel(t,img,fresh,glit,av);const gt=glitTex(glit);const T=R.T,k=t.kind,w=t.w,h=w*.75;
  const tex=new T.Texture(img);tex.needsUpdate=true;tex.minFilter=T.LinearFilter;tex.generateMipmaps=false;
  const mats=[],geos=[],texs=[tex];
+ /* 부릉부릉: 도안에서 찾은 바퀴(최대 4개)를 빙글빙글 돌려요 */
+ const WH=[0,1,2,3].map(i=>{const q=(t.wheels||[])[i];return q?new T.Vector4(q[0],q[1],q[2],1):new T.Vector4(0,0,0,0)});
  const inner=new T.Group(),wrap=new T.Group(),grp=new T.Group();
  const mk=(geo,z,shade,lit)=>{const m=new T.ShaderMaterial({vertexShader:VS,fragmentShader:FS,side:T.DoubleSide,
-   uniforms:{uMap:{value:tex},uT:{value:0},uK:{value:k},uZ:{value:z},uShade:{value:shade},uLit:{value:lit},uLegY:{value:t.legY||470},uLegX:{value:t.legX||0},uFoot:{value:t.legFoot||0},uLegA:{value:t.legA||.26},uLegB:{value:new T.Vector3().fromArray(t.legB||[0,0,0])},uLegR:{value:new T.Vector2().fromArray(t.legR||[0,1000])},uGlit:{value:gt||R.blank},uHasG:{value:gt?1:0}}});mats.push(m);inner.add(new T.Mesh(geo,m))};
+   uniforms:{uWh:{value:WH},uMap:{value:tex},uT:{value:0},uK:{value:k},uZ:{value:z},uShade:{value:shade},uLit:{value:lit},uLegY:{value:t.legY||470},uLegX:{value:t.legX||0},uFoot:{value:t.legFoot||0},uLegA:{value:t.legA||.26},uLegB:{value:new T.Vector3().fromArray(t.legB||[0,0,0])},uLegR:{value:new T.Vector2().fromArray(t.legR||[0,1000])},uGlit:{value:gt||R.blank},uHasG:{value:gt?1:0}}});mats.push(m);inner.add(new T.Mesh(geo,m))};
  const parts=[];
  const bones=[];
  /* 2D 친구는 항상 얇은 종이 한 장처럼 (부풀리지 않고 움직임만) */
