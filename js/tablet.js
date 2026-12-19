@@ -16,6 +16,7 @@ const THEME_SETS={
 };
 let STAMPS=STAMPS_BASE;
 const st={tool:'crayon',color:'#ff3b30',stamp:null,tpl:null};
+let stks=[],selS=null,sDrag=null; /* 붙인 스티커들, 고른 스티커, 끄는 중 */
 const cP=$('#cPaint'),cL=$('#cLine'),pctx=cP.getContext('2d'),lctx=cL.getContext('2d');
 const work={};           /* 도안별로 칠하던 그림 (보내기 전까지 기억) */
 let inside=true;         /* 선 밖으로 안 나가게 */
@@ -51,11 +52,11 @@ window.addEventListener('pointerup',()=>{if(!dragC)return;const c=dragC;dragC=nu
 function openTpl(t){
  if(!t)return;st.tpl=t;$('#tplName').textContent=t.name;paintAvShow();
  lctx.clearRect(0,0,W,H);drawLines(lctx,t,7);labels=null;clearRegions();
- pctx.clearRect(0,0,W,H);glX.clearRect(0,0,W,H);stX.clearRect(0,0,W,H);glPts=[];
- const w=work[t.id];if(w){pctx.putImageData(w.p,0,0);glX.putImageData(w.g,0,0);stX.putImageData(w.s,0,0);glPts=w.pts.slice()}
+ pctx.clearRect(0,0,W,H);glX.clearRect(0,0,W,H);stks=[];selS=null;glPts=[];
+ const w=work[t.id];if(w){pctx.putImageData(w.p,0,0);glX.putImageData(w.g,0,0);stks=(w.s||[]).map(o=>Object.assign({},o));glPts=w.pts.slice()}
  refreshGlit();stkChanged();show('scrPaint');
 }
-$('#toSelect').onclick=()=>{if(st.tpl){delete work[st.tpl.id];work[st.tpl.id]={p:pctx.getImageData(0,0,W,H),g:glX.getImageData(0,0,W,H),s:stX.getImageData(0,0,W,H),pts:glPts.slice()};
+$('#toSelect').onclick=()=>{if(st.tpl){delete work[st.tpl.id];work[st.tpl.id]={p:pctx.getImageData(0,0,W,H),g:glX.getImageData(0,0,W,H),s:stks.map(o=>Object.assign({},o)),pts:glPts.slice()};
  /* 칠하다 만 그림은 최근 3개까지만 기억해요 (메모리 아끼기) */
  const ks=Object.keys(work);while(ks.length>3)delete work[ks.shift()]}clearRegions();show('scrSelect')};
 
@@ -74,13 +75,14 @@ function hsl2hex(h,sa,l){sa/=100;l/=100;const k=n=>(n+h/30)%12,a=sa*Math.min(l,1
 const hueAt=d=>(d*.9)%360;
 function colAt(d){return isRB()?hsl2hex(Math.round(hueAt(d)/10)*10,92,55):st.color}
 let rbN=0;function nextCol(){if(!isRB())return st.color;rbN++;return hsl2hex((rbN*47)%360,90,56)}
-$('#colors').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.color=b.dataset.c;
+$('#colors').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.color=b.dataset.c;if(selS&&st.mode==='sticker'){selS.c=nextCol();refreshStk()}
  document.querySelectorAll('.sw').forEach(x=>x.classList.toggle('on',x===b));
  document.documentElement.style.setProperty('--cur',isRB()?'url(#rbg)':st.color==='#ffffff'?'#e5e7eb':st.color);drawStampButtons()};
 
 /* 도구 / 무늬 도장 / 스티커 고르기, 셋 중 하나만 골라져요 */
 const PATS=[['stripe','줄무늬붓'],['dots','물방울붓'],['check','체크붓'],['zigzag','지그재그붓']];let patI=0;
 function choose(kind,val){
+ if(kind!=='sticker'&&selS){selS=null;refreshStk()}
  st.mode=kind;st.tool=kind==='tool'?val:st.tool;st.stamp=kind==='stamp'?val:null;st.sticker=kind==='sticker'?val:null;
  document.querySelectorAll('.tool').forEach(x=>x.classList.toggle('on',kind==='tool'&&x.dataset.t===val));
  document.querySelectorAll('.stamp').forEach(x=>x.classList.toggle('on',(kind==='stamp'&&x.dataset.s===val)||(kind==='sticker'&&x.dataset.k===val)));
@@ -135,6 +137,8 @@ function applyTheme(){
    if(kind==='rbtwinkle')f.style.background=['#ff5a5f','#ff9f43','#ffd93d','#6bcb77','#4dabf7','#b37bff','#ffffff'][i%7];
    if(kind==='leaf')f.style.background=['#4ade80','#22c55e','#a3e635','#facc15'][i%4];
    fx.appendChild(f)}
+  if(kind==='hwtwinkle')for(let i=0;i<7;i++){const f=document.createElement('i'),g=i%2===0,w=g?44+Math.random()*16:62+Math.random()*18;f.className='hwf '+(g?'g':'b');
+   f.style.cssText=`left:${4+Math.random()*88}%;top:${8+Math.random()*80}%;width:${w}px;height:${g?w*1.15:w*.55}px;animation-duration:${7+Math.random()*5}s;animation-delay:${-Math.random()*8}s`;fx.appendChild(f)}
   document.body.prepend(fx)}
 }
 function openThemes(){
@@ -378,16 +382,41 @@ function commit(){
   else{glX.globalCompositeOperation='source-over';glX.drawImage(clipTo(ggC,gclipC,gclipX),0,0)}
   glX.globalCompositeOperation='source-over';
  }
- refreshStk();
 }
-/* 스티커는 선보다 위에 보여요: 칠한 그림에서 스티커 자리만 오려 선 위 캔버스에 그려요 (TV로 보낼 때도 같은 순서) */
-const skX=$('#cStk').getContext('2d');let stkAny=false;
+/* 스티커는 하나하나 따로 붙어 있는 물건이에요. 선보다 위에 보이고, 눌러서 고르면 옮기기, 크기 바꾸기(오른쪽 아래 동그라미), 지우기(오른쪽 위 ×)를 할 수 있어요.
+ * TV로 보낼 때만 그림 위에 합쳐서 보내요 (예전과 같은 모양). */
+const skX=$('#cStk').getContext('2d');
+const SBOX=o=>o.s*1.12,SH=24; /* 고른 틀 반 크기, 손잡이 반지름 */
+function drawStks(ctx){stks.forEach(o=>sticker(ctx,o.k,o.x,o.y,o.s,o.c))}
 function refreshStk(){
- const pv=drawing&&st.mode==='sticker';skX.clearRect(0,0,W,H);if(!stkAny&&!pv)return;
- if(stkAny){skX.globalCompositeOperation='source-over';skX.drawImage(cP,0,0);skX.globalCompositeOperation='destination-in';skX.drawImage(stC,0,0);skX.globalCompositeOperation='source-over'}
- if(pv)skX.drawImage(gC,0,0);
+ skX.clearRect(0,0,W,H);drawStks(skX);if(!selS)return;
+ const o=selS,h=SBOX(o);skX.save();skX.setLineDash([12,9]);skX.lineWidth=4;skX.strokeStyle='#7c3aed';skX.strokeRect(o.x-h,o.y-h,h*2,h*2);skX.restore();
+ /* 크기 손잡이 */
+ skX.fillStyle='#fff';skX.strokeStyle='#7c3aed';skX.lineWidth=5;skX.beginPath();skX.arc(o.x+h,o.y+h,SH,0,7);skX.fill();skX.stroke();
+ skX.strokeStyle='#7c3aed';skX.lineWidth=4;skX.beginPath();skX.moveTo(o.x+h-9,o.y+h+9);skX.lineTo(o.x+h+9,o.y+h-9);skX.moveTo(o.x+h+1,o.y+h-9);skX.lineTo(o.x+h+9,o.y+h-9);skX.lineTo(o.x+h+9,o.y+h-1);skX.moveTo(o.x+h-9,o.y+h+1);skX.lineTo(o.x+h-9,o.y+h+9);skX.lineTo(o.x+h-1,o.y+h+9);skX.stroke();
+ /* 지우기 */
+ skX.fillStyle='#ef4444';skX.beginPath();skX.arc(o.x+h,o.y-h,SH,0,7);skX.fill();skX.strokeStyle='#fff';skX.lineWidth=5;skX.lineCap='round';skX.beginPath();skX.moveTo(o.x+h-8,o.y-h-8);skX.lineTo(o.x+h+8,o.y-h+8);skX.moveTo(o.x+h+8,o.y-h-8);skX.lineTo(o.x+h-8,o.y-h+8);skX.stroke();
 }
-function stkChanged(){stkAny=hasSticker();refreshStk()}
+function stkChanged(){refreshStk()}
+function selectStk(o){selS=o;refreshStk()}
+function stkAt(p){for(let i=stks.length-1;i>=0;i--){const o=stks[i],h=SBOX(o);if(Math.abs(p[0]-o.x)<=h&&Math.abs(p[1]-o.y)<=h)return o}return null}
+/* 스티커를 그림에 합친 그림 / 스티커 자리 (TV로 보낼 때) */
+function hasSticker(){return stks.length>0}
+function stkMask(){stX.clearRect(0,0,W,H);stks.forEach(o=>sticker(stX,o.k,o.x,o.y,o.s,'#000'));return stC}
+function flatPaint(){const c=mk(),x=c.getContext('2d');x.drawImage(cP,0,0);drawStks(x);return c}
+function stickerDown(p){
+ if(selS){const o=selS,h=SBOX(o);
+  if(Math.hypot(p[0]-(o.x+h),p[1]-(o.y-h))<SH+16){stks.splice(stks.indexOf(o),1);selS=null;refreshStk();return}
+  if(Math.hypot(p[0]-(o.x+h),p[1]-(o.y+h))<SH+18){sDrag={o,mode:'size',s0:o.s,d0:Math.max(20,Math.hypot(p[0]-o.x,p[1]-o.y))};return}}
+ const hit=stkAt(p);
+ if(hit){stks.splice(stks.indexOf(hit),1);stks.push(hit);selectStk(hit);sDrag={o:hit,mode:'move',dx:hit.x-p[0],dy:hit.y-p[1]};return}
+ if(selS){selS=null;refreshStk();return} /* 고른 게 있을 때 빈 곳을 누르면 고르기만 풀어요 */
+ const o={k:st.sticker,x:p[0],y:p[1],s:STK*(STK_SIZE[st.sticker]||1),c:nextCol()};stks.push(o);selectStk(o);sDrag={o,mode:'move',dx:0,dy:0};
+}
+function stickerMove(p){if(!sDrag)return;const o=sDrag.o;
+ if(sDrag.mode==='move'){o.x=Math.max(0,Math.min(W,p[0]+sDrag.dx));o.y=Math.max(0,Math.min(H,p[1]+sDrag.dy))}
+ else o.s=Math.max(22,Math.min(300,sDrag.s0*Math.hypot(p[0]-o.x,p[1]-o.y)/sDrag.d0));
+ refreshStk()}
 function refreshGlit(){glData=glX.getImageData(0,0,W,H).data;if(glPts.length)glPts=glPts.filter(p=>{const x=p[0]|0,y=p[1]|0;return x>=0&&y>=0&&x<W&&y<H&&glData[(y*W+x)*4+3]>60})}
 let raf=0;function schedule(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;commit()})}
 let activeId=null;
@@ -395,6 +424,7 @@ paper.addEventListener('pointerdown',e=>{
  e.preventDefault();if(drawing&&activeId!==null&&e.pointerId!==activeId)return; /* 다른 손가락·손바닥은 무시 */
  activeId=e.pointerId;paper.setPointerCapture(e.pointerId);
  const p=pos(e);last=p;acc=0;dist=0;
+ if(st.mode==='sticker'){drawing=true;stickerDown(p);return}
  baseX.globalCompositeOperation='copy';baseX.drawImage(cP,0,0);baseX.globalCompositeOperation='source-over';
  glBaseX.globalCompositeOperation='copy';glBaseX.drawImage(glC,0,0);glBaseX.globalCompositeOperation='source-over';
  gX.clearRect(0,0,W,H);ggX.clearRect(0,0,W,H);region=null;
@@ -405,15 +435,11 @@ paper.addEventListener('pointerdown',e=>{
  if(st.mode==='tool'&&st.tool==='spray'){clearInterval(sprayT);sprayT=setInterval(()=>{if(drawing){sprayAt(last,14);schedule()}},40)}
  schedule();
 });
-paper.addEventListener('pointermove',e=>{if(!drawing||e.pointerId!==activeId)return;const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+paper.addEventListener('pointermove',e=>{if(!drawing||e.pointerId!==activeId)return;if(st.mode==='sticker'){stickerMove(pos(e));return}const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
  for(const ev of evs){const p=pos(ev);paintStep(last,p);last=p}schedule()});
-['pointerup','pointercancel'].forEach(n=>paper.addEventListener(n,e=>{if(!drawing||e.pointerId!==activeId)return;drawing=false;activeId=null;clearInterval(sprayT);if(raf){cancelAnimationFrame(raf);raf=0}commit();
- if(st.mode==='sticker')sticker(stX,st.sticker,last[0],last[1],STK*(STK_SIZE[st.sticker]||1),'#000');
- if(erasing()){stX.globalCompositeOperation='destination-out';stX.drawImage(clipTo(gC,clipC,clipX),0,0);stX.globalCompositeOperation='source-over'}
- if(st.mode==='sticker'||erasing())stkChanged();
+['pointerup','pointercancel'].forEach(n=>paper.addEventListener(n,e=>{if(!drawing||e.pointerId!==activeId)return;drawing=false;activeId=null;if(st.mode==='sticker'){sDrag=null;return}clearInterval(sprayT);if(raf){cancelAnimationFrame(raf);raf=0}commit();
  if(st.mode==='tool'&&(st.tool==='glitter'||st.tool==='eraser'))refreshGlit()}));
 
-function hasSticker(){const d=stX.getImageData(0,0,W,H).data;for(let i=3;i<d.length;i+=64)if(d[i])return true;return false}
 
 /* 화면에서 반짝반짝 */
 const gv=$('#cGlit').getContext('2d');
@@ -433,10 +459,10 @@ function cutout(t){
  const c=mk(),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(cP,0,0);
  for(let i=0;i<Math.min(160,glPts.length/3);i++){const p=glPts[(Math.random()*glPts.length)|0];x.fillStyle=Math.random()<.6?'#fff':'#fff3a8';sparkle(x,p[0],p[1],6+Math.random()*12,.95)}
  drawLines(x,t,7);x.globalCompositeOperation='destination-in';x.drawImage(maskOf(t),0,0);
- const e=mk(),ex=e.getContext('2d');ex.drawImage(cP,0,0);ex.globalCompositeOperation='destination-in';ex.drawImage(stC,0,0);
- x.globalCompositeOperation='source-over';x.drawImage(e,0,0);return c;
+ x.globalCompositeOperation='source-over';drawStks(x);return c;
 }
 $('#done').onclick=()=>{
+ if(selS){selS=null;refreshStk()}
  fctx.clearRect(0,0,W,H);fctx.drawImage(cutout(st.tpl),0,0);
  fly.className='';fly.style.transform='';fly.style.opacity='';show('scrSend');
  if(!link)setTimeout(openSettings,400);
@@ -454,14 +480,14 @@ fly.addEventListener('pointerup',release);fly.addEventListener('pointercancel',r
 function launch(){
  if(!link){fly.className='spring';fly.style.transform='';openSettings();return}
  sending=true;
- const c=mk();c.width=640;c.height=480;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,640,480);x.drawImage(cP,0,0,640,480);
+ const c=mk();c.width=640;c.height=480;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,640,480);x.drawImage(flatPaint(),0,0,640,480);
  const msg={type:'draw',id:Date.now(),tpl:st.tpl.id,img:c.toDataURL('image/jpeg',.82)};if(st.tpl.mine){msg.tplImg=st.tpl.src;msg.tplMeta=st.tpl.meta}if(st.user)msg.av=st.user.img;
  if(glPts.length){const g=mk();g.width=500;g.height=375;const gx=g.getContext('2d');gx.fillStyle='#000';gx.fillRect(0,0,500,375);gx.drawImage(glC,0,0,500,375);msg.glit=g.toDataURL('image/jpeg',.8)}
- if(hasSticker()){const g=mk();g.width=320;g.height=240;const gx=g.getContext('2d');gx.fillStyle='#000';gx.fillRect(0,0,320,240);const wm=mk(),wx=wm.getContext('2d');wx.fillStyle='#fff';wx.fillRect(0,0,W,H);wx.globalCompositeOperation='destination-in';wx.drawImage(stC,0,0);gx.drawImage(wm,0,0,320,240);msg.stk=g.toDataURL('image/png')}
+ if(hasSticker()){const g=mk();g.width=320;g.height=240;const gx=g.getContext('2d');gx.fillStyle='#000';gx.fillRect(0,0,320,240);const wm=mk(),wx=wm.getContext('2d');wx.fillStyle='#fff';wx.fillRect(0,0,W,H);wx.globalCompositeOperation='destination-in';wx.drawImage(stkMask(),0,0);gx.drawImage(wm,0,0,320,240);msg.stk=g.toDataURL('image/png')}
  link.send(msg);
  fly.className='flying';fly.style.transform='translateY(-130vh) scale(.3) rotate(-14deg)';
  setTimeout(()=>{toast(tvLive()?'TV로 날아갔어요!':'보냈어요! TV가 켜져 있는지 봐 주세요')},450);
- setTimeout(()=>{delete work[st.tpl.id];pctx.clearRect(0,0,W,H);glX.clearRect(0,0,W,H);stX.clearRect(0,0,W,H);glPts=[];stkChanged();sending=false;show('scrSelect')},1700);
+ setTimeout(()=>{delete work[st.tpl.id];pctx.clearRect(0,0,W,H);glX.clearRect(0,0,W,H);stks=[];selS=null;glPts=[];stkChanged();sending=false;show('scrSelect')},1700);
 }
 
 /* ---------- TV 연결 ---------- */

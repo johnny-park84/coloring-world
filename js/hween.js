@@ -1,7 +1,8 @@
 /* TV: 할로윈 파티 배경 (무섭지 않고 귀엽게)
  * 보랏빛 저녁 하늘과 웃는 달님, 웃는 호박등과 둥실둥실 꼬마 유령, 막대사탕과 캔디콘,
  * 주황 보라 꼬마전구 줄, 뒤쪽의 작은 보라색 과자집, 꼬마 마녀가 나와 인사하는 마녀의 집, 떠다니는 반짝이,
- * 가끔 웃는 꼬마 박쥐들이 파닥파닥 날아가요. */
+ * 보글보글 마법 솥, 꼬리를 살랑이는 까만 고양이, 둥실둥실 호박 풍선,
+ * 가끔 사탕 바구니를 든 아이들이 걸어 나와 가운데서 인사하고 지나가요. 가끔 웃는 꼬마 박쥐들이 파닥파닥 날아가요. */
 function buildHween(T, sc) {
   const OR = 0xff9a3c, PU = 0x9b6dff, LI = 0x9be15d, PK = 0xff8fc7, YE = 0xffd93d;
   const k = themeKit(T, sc, {
@@ -142,7 +143,7 @@ function buildHween(T, sc) {
 
   /* 막대사탕과 캔디콘 */
   const swirlTex = k.canvasTex(128, 128, function (x, w, h) { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.strokeStyle = '#b37bff'; x.lineWidth = 12; x.beginPath(); for (let a = 0; a < 18; a += .2) { const r = a * 3.4; x.lineTo(64 + Math.cos(a) * r, 64 + Math.sin(a) * r); } x.stroke(); });
-  [[-7, 0], [7.5, .5], [-13, -8], [13.5, -7.5]].forEach(function (p, i) {
+  [[-14.5, -4], [15, -4], [-3, -11.5], [3.4, -12]].forEach(function (p, i) {
     k.mesh(new T.CylinderGeometry(.07, .07, 2.4, 6), L(0xffffff), p[0], 1.2, p[1]);
     const d = k.mesh(new T.CylinderGeometry(.75, .75, .18, 24), new T.MeshLambertMaterial({ map: swirlTex }), p[0], 2.7, p[1]); d.rotation.x = PI / 2;
   });
@@ -171,6 +172,113 @@ function buildHween(T, sc) {
     winM.color.setHex(Math.sin(t * 3) > -.6 ? 0xffc266 : 0xffe1a8);
     for (let i = 0; i < PN; i++) { const j = i * 3; ppos[j + 1] += pd[i].v * dt; ppos[j] += Math.sin(t * .8 + pd[i].ph) * dt * .4; if (ppos[j + 1] > 13) { ppos[j + 1] = 0; ppos[j] = (rnd() - .5) * 40; } }
     pgeo.attributes.position.needsUpdate = true;
+  });
+
+
+  /* 보글보글 마법 솥: 연두색 물약에서 방울이 퐁퐁 */
+  const cau = new T.Group(); cau.position.set(-1.5, 0, -19.5); k.root.add(cau);
+  const cauM = L(0x3b2d5c);
+  const pot = k.mesh(new T.SphereGeometry(1.3, 20, 14, 0, PI * 2, PI * .3, PI * .7), cauM, 0, 1.25, 0, cau); pot.material.side = T.DoubleSide;
+  k.mesh(new T.TorusGeometry(1.15, .14, 8, 24), cauM, 0, 1.8, 0, cau).rotation.x = PI / 2;
+  const brew = k.mesh(new T.CircleGeometry(1.1, 24), B(0x9be15d), 0, 1.78, 0, cau); brew.rotation.x = -PI / 2;
+  [-1, 1].forEach(function (d) { k.mesh(new T.CylinderGeometry(.12, .12, .5, 6), cauM, d * .8, .2, .5, cau); k.mesh(new T.CylinderGeometry(.12, .12, .5, 6), cauM, d * .8, .2, -.5, cau); });
+  const fireM = B(0xffb347); [-.4, 0, .4].forEach(function (d, i) { const f = k.mesh(new T.ConeGeometry(.22, .6, 8), fireM, d, .15, .9, cau); f.userData.i = i; });
+  const bub = [], bubM = [0x9be15d, 0xc6f68d, 0xb37bff, 0xff8fc7].map(function (c) { return new T.MeshLambertMaterial({ color: c, transparent: true, opacity: .9 }); });
+  for (let i = 0; i < 7; i++) bub.push({ m: k.mesh(new T.SphereGeometry(.18, 10, 8), bubM[i % 4], 0, -9, 0, cau), ph: i / 7, dx: (rnd() - .5) * 1.2, dz: (rnd() - .5) * 1.2 });
+
+  /* 꼬리를 살랑이는 까만 고양이 (과자집 앞에 앉아 있어요) */
+  const cat = new T.Group(); cat.position.set(-10.5, 0, -24.5); cat.rotation.y = .5; k.root.add(cat);
+  const catM = L(0x3b2d5c);
+  const cb = k.mesh(new T.SphereGeometry(.7, 14, 10), catM, 0, .7, 0, cat); cb.scale.set(.9, 1.1, .8);
+  k.mesh(new T.SphereGeometry(.5, 14, 10), catM, 0, 1.75, .1, cat);
+  [-1, 1].forEach(function (d) { const e = k.mesh(new T.ConeGeometry(.18, .38, 6), catM, d * .28, 2.2, .1, cat); e.rotation.z = -d * .3;
+    k.mesh(new T.SphereGeometry(.1, 8, 6), B(0xc6f68d, { fog: false }), d * .18, 1.82, .54, cat); k.mesh(new T.SphereGeometry(.05, 6, 5), dark, d * .18, 1.82, .62, cat);
+    k.mesh(new T.SphereGeometry(.08, 6, 5), blush, d * .32, 1.65, .5, cat); });
+  k.mesh(new T.TorusGeometry(.42, .07, 6, 20), L(0xff9a3c), 0, 1.35, .05, cat).rotation.x = PI / 2.4;
+  const tail = new T.Group(); tail.position.set(0, .35, -.55); cat.add(tail);
+  const tailSeg = []; let tp = tail;
+  for (let i = 0; i < 6; i++) { const g = new T.Group(); g.position.set(0, i ? .28 : 0, 0); tp.add(g); k.mesh(new T.SphereGeometry(.12 - i * .008, 8, 6), catM, 0, .14, 0, g); tailSeg.push(g); tp = g; }
+
+  /* 둥실둥실 호박 풍선 */
+  const balloons = [];
+  [[-16.5, -13, OR], [-14, -12.5, PU], [16, -11, PU], [18.5, -10.5, OR], [3, -26, OR]].forEach(function (p, i) {
+    const g = new T.Group(); g.position.set(p[0], 0, p[1]); k.root.add(g);
+    const bl = k.mesh(new T.SphereGeometry(.75, 16, 12), L(p[2]), 0, 4.6, 0, g); bl.scale.set(1, .9, 1);
+    k.mesh(new T.CylinderGeometry(.01, .01, 3.9, 4), L(0xffffff), 0, 1.95, 0, g);
+    if (p[2] === OR) { k.mesh(new T.CircleGeometry(.11, 3), dark, -.25, 4.75, .72, g).rotation.z = PI / 2; k.mesh(new T.CircleGeometry(.11, 3), dark, .25, 4.75, .72, g).rotation.z = PI / 2; k.mesh(new T.TorusGeometry(.2, .05, 5, 12, PI), dark, 0, 4.5, .72, g).rotation.z = PI; }
+    else { k.mesh(new T.SphereGeometry(.09, 6, 5), B(0xffffff, { fog: false }), -.22, 4.75, .68, g); k.mesh(new T.SphereGeometry(.09, 6, 5), B(0xffffff, { fog: false }), .22, 4.75, .68, g); }
+    balloons.push({ g: g, ph: i * 1.3 });
+  });
+
+  /* 사탕 바구니를 든 아이들: 화면 밖에서 걸어 들어와 가운데서 인사하고 반대쪽으로 나가요 */
+  const kids = [];
+  const skinK = L(0xffe0c7);
+  function bucket(parent) { const g = new T.Group(); g.position.set(.45, .55, .2); parent.add(g);
+    k.mesh(new T.CylinderGeometry(.3, .24, .4, 14), L(OR), 0, 0, 0, g);
+    k.mesh(new T.TorusGeometry(.26, .03, 5, 16, PI), L(0x5c9e3c), 0, .2, 0, g);
+    k.mesh(new T.CircleGeometry(.05, 3), B(0x3b2d5c), -.1, .05, .31, g); k.mesh(new T.CircleGeometry(.05, 3), B(0x3b2d5c), .1, .05, .31, g);
+    [[0xff8fc7, -.1], [0xffd93d, .05], [0x9be15d, .15]].forEach(function (q) { k.mesh(new T.SphereGeometry(.09, 6, 5), L(q[0]), q[1], .23, 0, g); });
+    return g; }
+  function face(parent, y, z) { k.mesh(new T.SphereGeometry(.05, 6, 5), dark, -.11, y, z, parent); k.mesh(new T.SphereGeometry(.05, 6, 5), dark, .11, y, z, parent);
+    k.mesh(new T.SphereGeometry(.06, 6, 5), blush, -.2, y - .1, z - .03, parent); k.mesh(new T.SphereGeometry(.06, 6, 5), blush, .2, y - .1, z - .03, parent);
+    k.mesh(new T.TorusGeometry(.06, .02, 5, 10, PI), dark, 0, y - .1, z + .01, parent).rotation.z = PI; }
+  function kid(type) {
+    const g = new T.Group(); g.visible = false; k.root.add(g); const body = new T.Group(); g.add(body);
+    let wave;
+    if (type === 0) { /* 유령 옷 */
+      const gm = L(0xffffff); gm.emissive.setHex(0x555566);
+      k.mesh(new T.SphereGeometry(.5, 14, 10), gm, 0, 1.45, 0, body); k.mesh(new T.CylinderGeometry(.5, .68, 1.2, 14), gm, 0, .75, 0, body);
+      face(body, 1.5, .48);
+    } else if (type === 1) { /* 호박 옷 */
+      const pb = k.mesh(new T.SphereGeometry(.62, 14, 10), L(OR), 0, .75, 0, body); pb.scale.set(1, .85, .9);
+      k.mesh(new T.CylinderGeometry(.12, .12, .3, 8), skinK, -.2, .12, 0, body); k.mesh(new T.CylinderGeometry(.12, .12, .3, 8), skinK, .2, .12, 0, body);
+      k.mesh(new T.SphereGeometry(.38, 14, 10), skinK, 0, 1.6, 0, body); k.mesh(new T.SphereGeometry(.4, 12, 8, 0, PI * 2, 0, PI * .5), L(0x5c9e3c), 0, 1.68, 0, body);
+      k.mesh(new T.ConeGeometry(.06, .3, 6), L(0x5c9e3c), 0, 2.12, 0, body); face(body, 1.62, .37);
+    } else { /* 고양이 옷 */
+      const cm = L(0x6c4bc7);
+      k.mesh(new T.CylinderGeometry(.35, .45, 1.1, 12), cm, 0, .65, 0, body); k.mesh(new T.SphereGeometry(.38, 14, 10), skinK, 0, 1.55, 0, body);
+      k.mesh(new T.SphereGeometry(.4, 12, 8, 0, PI * 2, 0, PI * .45), cm, 0, 1.6, 0, body);
+      [-1, 1].forEach(function (d) { const e = k.mesh(new T.ConeGeometry(.13, .3, 6), cm, d * .22, 1.98, 0, body); e.rotation.z = -d * .3; k.mesh(new T.ConeGeometry(.07, .16, 6), L(0xff8fc7), d * .22, 1.96, .05, body).rotation.z = -d * .3; });
+      const tl = k.mesh(new T.TorusGeometry(.35, .06, 6, 12, PI * 1.2), cm, 0, .55, -.45, body); tl.rotation.y = PI / 2; face(body, 1.55, .37);
+    }
+    wave = new T.Group(); wave.position.set(type === 0 ? -.62 : type === 1 ? -.6 : -.42, 1.1, 0); body.add(wave);
+    k.mesh(new T.CylinderGeometry(.08, .08, .5, 6), type === 0 ? L(0xffffff) : type === 1 ? L(OR) : L(0x6c4bc7), 0, -.22, 0, wave); k.mesh(new T.SphereGeometry(.11, 8, 6), type === 0 ? L(0xffffff) : skinK, 0, -.5, 0, wave);
+    bucket(body);
+    g.scale.set(1.35, 1.35, 1.35);
+    kids.push({ g: g, body: body, arm: wave });
+  }
+  kid(0); kid(1); kid(2);
+  let kidNext = 12, kidT0 = -1;
+  const KX = [-2.6, 0, 2.6], KZ = 4.5;
+
+  k.ups.push(function (t, dt) {
+    /* 솥 */
+    brew.scale.setScalar(1 + Math.sin(t * 3) * .03);
+    for (let i = 0; i < bub.length; i++) { const q = bub[i], f = (t * .5 + q.ph) % 1; q.m.position.set(q.dx * (1 - f * .5), 1.8 + f * 1.8, q.dz * (1 - f * .5)); q.m.scale.setScalar(.5 + f); q.m.material.opacity = .9 * (1 - f); }
+    cau.children.forEach(function (m) { if (m.userData.i !== undefined) m.scale.y = 1 + Math.sin(t * 12 + m.userData.i * 2) * .25; });
+    /* 고양이 꼬리 */
+    for (let i = 0; i < tailSeg.length; i++) { tailSeg[i].rotation.x = -.25 - Math.sin(t * 2.2) * .05; tailSeg[i].rotation.z = Math.sin(t * 2.2 - i * .5) * .25; }
+    /* 풍선 */
+    for (let i = 0; i < balloons.length; i++) { const b = balloons[i]; b.g.rotation.z = Math.sin(t * 1.1 + b.ph) * .06; b.g.position.y = Math.sin(t * 1.3 + b.ph) * .15; }
+    /* 아이들 행진: 4초 걸어 들어오기, 4초 인사, 4초 걸어 나가기 */
+    if (kidT0 < 0 && t > kidNext) kidT0 = t;
+    if (kidT0 >= 0) {
+      const e = t - kidT0;
+      for (let i = 0; i < kids.length; i++) {
+        const q = kids[i], de = e - i * .35; let x, face = PI / 2, walk = 0, wave = 0;
+        if (de < 0) { q.g.visible = false; continue; }
+        q.g.visible = true;
+        if (de < 4) { x = -30 + (KX[i] + 30) * (de / 4); walk = 1; }
+        else if (de < 4.4) { x = KX[i]; face = PI / 2 * (1 - (de - 4) / .4); }
+        else if (de < 8) { x = KX[i]; face = 0; wave = 1; }
+        else if (de < 8.4) { x = KX[i]; face = PI / 2 * ((de - 8) / .4); }
+        else { x = KX[i] + (30 - KX[i]) * ((de - 8.4) / 4); walk = 1; }
+        q.g.position.set(x, walk ? Math.abs(Math.sin(t * 9 + i)) * .15 : wave ? Math.abs(Math.sin(t * 5 + i)) * .1 : 0, KZ + (i % 2) * .4);
+        q.g.rotation.y = face; q.body.rotation.z = walk ? Math.sin(t * 9 + i) * .07 : 0;
+        q.arm.rotation.z = wave ? -2.5 - Math.sin(t * 9 + i) * .45 : -.2;
+      }
+      if (e > 13.5) { kidT0 = -1; kidNext = t + 30 + rnd() * 20; kids.forEach(function (q) { q.g.visible = false; }); }
+    }
   });
 
   /* 깜짝 장면: 웃는 꼬마 박쥐 셋이 파닥파닥 (+x 쪽을 봐요) */
