@@ -268,8 +268,9 @@ function findWheels(id,nid,minY,maxY,line){
 function buildDrawing(im,m){
  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
  x.fillStyle='#fff';x.fillRect(0,0,W,H);
- const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,s=Math.min((W-60)/iw,(H-60)/ih),dw=iw*s,dh=ih*s;
- x.save();if(m.flip){x.translate(W,0);x.scale(-1,1)}x.drawImage(im,(W-dw)/2,(H-dh)/2,dw,dh);x.restore();
+ const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,s=Math.min((W-80)/iw,(H-130)/ih),dw=iw*s,dh=ih*s;
+ /* 위쪽은 넉넉히 비워 둬요 (머리 위에 모자나 왕관 스티커를 크게 붙여도 잘리지 않게), 아래는 바닥 쪽으로 */
+ x.save();if(m.flip){x.translate(W,0);x.scale(-1,1)}x.drawImage(im,(W-dw)/2,H-26-dh,dw,dh);x.restore();
  const D=x.getImageData(0,0,W,H).data,N=W*H,line=new Uint8Array(N);
  for(let i=0;i<N;i++){const a=D[i*4+3]/255,l=(D[i*4]*.3+D[i*4+1]*.59+D[i*4+2]*.11)*a+255*(1-a);line[i]=l<140?1:0}
  /* 선을 1px 두껍게 해서 틈 메우기 */
@@ -293,7 +294,7 @@ function buildDrawing(im,m){
  img.sample=mk(i=>id[i]?hex(DRAW_PAL[id[i]%DRAW_PAL.length]):0);
  const mvs=(Array.isArray(m.move)?m.move:[m.move||'walk']).map(String),mv=mvs[0],kind=mvs.indexOf('swim')>=0?0:mvs.indexOf('flap')>=0?1:mvs.indexOf('drive')>=0?2:3;
  /* 다리 움직이기: legs 값은 그림 파일 픽셀 기준 {y:다리 시작 높이, split:[다리 사이 경계 x 3개], from:x, to:x} */
- let legY=900,legB=null,legR=null;const ox=(W-dw)/2,oy=(H-dh)/2,tx=x=>{const X=ox+x*s;return m.flip?W-X:X};
+ let legY=900,legB=null,legR=null;const ox=(W-dw)/2,oy=H-26-dh,tx=x=>{const X=ox+x*s;return m.flip?W-X:X};
  if(m.legs&&kind===3){const g=m.legs;legY=oy+g.y*s;legB=(g.split||[]).map(tx).sort((a,b)=>a-b);while(legB.length<3)legB.push(1e4);
   const r=[tx(g.from!=null?g.from:0),tx(g.to!=null?g.to:iw)].sort((a,b)=>a-b);legR=r}
  const wheels=kind===2?findWheels(id,nid,minY,maxY,L2):null;

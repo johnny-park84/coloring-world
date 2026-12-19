@@ -115,6 +115,7 @@ function drawStampButtons(){
 }
 /* 테마: 기본, 크리스마스, 바닷속, 우주, 설날, 공룡, 놀이공원, 무지개 나라. 도장, 스티커, 화면 색이 함께 바뀌고 이 기기에만 기억해요.
    이미 붙인 스티커와 찍은 도장은 그림에 그대로 남아요. */
+const THEME_FLOAT={"sea": [["sea-f", 0.55, 70], ["sea-t", 0.8, 70]], "space": [["space-u", 0.55, 70], ["space-p", 0.7, 60]], "seol": [["seol-k", 1.35, 46], ["seol-m", 1, 34]], "dino": [["dino-r", 0.55, 74]], "park": [["park-l", 2, 34], ["park-y", 2, 34]], "rbow": [["rbow-c", 0.55, 74], ["rbow-h", 0.9, 30]], "hween": [["g", 1.15, 44], ["b", 0.55, 62]]};
 const THEME_FX={xmas:'snow',sea:'bubble',space:'twinkle',seol:'petal',dino:'leaf',park:'confetti',rbow:'rbtwinkle',hween:'hwtwinkle'};
 let theme='base';try{const v=localStorage.getItem('cw-theme');if(THEME_SETS[v])theme=v}catch(e){}
 function applyTheme(){
@@ -137,8 +138,9 @@ function applyTheme(){
    if(kind==='rbtwinkle')f.style.background=['#ff5a5f','#ff9f43','#ffd93d','#6bcb77','#4dabf7','#b37bff','#ffffff'][i%7];
    if(kind==='leaf')f.style.background=['#4ade80','#22c55e','#a3e635','#facc15'][i%4];
    fx.appendChild(f)}
-  if(kind==='hwtwinkle')for(let i=0;i<7;i++){const f=document.createElement('i'),g=i%2===0,w=g?44+Math.random()*16:62+Math.random()*18;f.className='hwf '+(g?'g':'b');
-   f.style.cssText=`left:${4+Math.random()*88}%;top:${8+Math.random()*80}%;width:${w}px;height:${g?w*1.15:w*.55}px;animation-duration:${7+Math.random()*5}s;animation-delay:${-Math.random()*8}s`;fx.appendChild(f)}
+  /* 테마마다 떠다니는 친구들 (유령, 물고기, 비행접시, 연, 익룡, 풍선, 구름 ...) [이름, 세로/가로 비율, 기본 너비] */
+  const FL=THEME_FLOAT[theme]||[];if(FL.length)for(let i=0;i<7;i++){const q=FL[i%FL.length],w=q[2]*(1+Math.random()*.35);const f=document.createElement('i');f.className='hwf '+q[0];
+   f.style.cssText=`left:${4+Math.random()*88}%;top:${8+Math.random()*80}%;width:${w}px;height:${w*q[1]}px;animation-duration:${7+Math.random()*5}s;animation-delay:${-Math.random()*8}s`;fx.appendChild(f)}
   document.body.prepend(fx)}
 }
 function openThemes(){
@@ -387,6 +389,8 @@ function commit(){
  * TV로 보낼 때만 그림 위에 합쳐서 보내요 (예전과 같은 모양). */
 const skX=$('#cStk').getContext('2d');
 const SBOX=o=>o.s*1.12,SH=24; /* 고른 틀 반 크기, 손잡이 반지름 */
+/* 손잡이 자리: 스티커가 종이 끝에 걸려도 손잡이는 늘 종이 안에 보여요 */
+const HX=o=>Math.min(W-SH-4,o.x+SBOX(o)),HT=o=>Math.max(SH+4,o.y-SBOX(o)),HB=o=>Math.min(H-SH-4,o.y+SBOX(o));
 const EDGE=34; /* 스티커 가운데가 종이 끝에서 이만큼 안쪽까지 오면 '버리는 곳' */
 const atEdge=o=>o.x<EDGE||o.y<EDGE||o.x>W-EDGE||o.y>H-EDGE;
 function drawStks(ctx,disp){stks.forEach(o=>{const gone=disp&&sDrag&&sDrag.o===o&&sDrag.mode==='move'&&atEdge(o);if(gone)ctx.globalAlpha=.35;sticker(ctx,o.k,o.x,o.y,o.s,o.c);ctx.globalAlpha=1})}
@@ -397,10 +401,10 @@ function refreshStk(){
  if(!selS)return;
  const o=selS,h=SBOX(o);skX.save();skX.setLineDash([12,9]);skX.lineWidth=4;skX.strokeStyle='#7c3aed';skX.strokeRect(o.x-h,o.y-h,h*2,h*2);skX.restore();
  /* 크기 손잡이 */
- skX.fillStyle='#fff';skX.strokeStyle='#7c3aed';skX.lineWidth=5;skX.beginPath();skX.arc(o.x+h,o.y+h,SH,0,7);skX.fill();skX.stroke();
- skX.strokeStyle='#7c3aed';skX.lineWidth=4;skX.beginPath();skX.moveTo(o.x+h-9,o.y+h+9);skX.lineTo(o.x+h+9,o.y+h-9);skX.moveTo(o.x+h+1,o.y+h-9);skX.lineTo(o.x+h+9,o.y+h-9);skX.lineTo(o.x+h+9,o.y+h-1);skX.moveTo(o.x+h-9,o.y+h+1);skX.lineTo(o.x+h-9,o.y+h+9);skX.lineTo(o.x+h-1,o.y+h+9);skX.stroke();
+ {const a=HX(o),b=HB(o);skX.fillStyle='#fff';skX.strokeStyle='#7c3aed';skX.lineWidth=5;skX.beginPath();skX.arc(a,b,SH,0,7);skX.fill();skX.stroke();
+ skX.strokeStyle='#7c3aed';skX.lineWidth=4;skX.beginPath();skX.moveTo(a-9,b+9);skX.lineTo(a+9,b-9);skX.moveTo(a+1,b-9);skX.lineTo(a+9,b-9);skX.lineTo(a+9,b-1);skX.moveTo(a-9,b+1);skX.lineTo(a-9,b+9);skX.lineTo(a-1,b+9);skX.stroke();}
  /* 지우기 */
- skX.fillStyle='#ef4444';skX.beginPath();skX.arc(o.x+h,o.y-h,SH,0,7);skX.fill();skX.strokeStyle='#fff';skX.lineWidth=5;skX.lineCap='round';skX.beginPath();skX.moveTo(o.x+h-8,o.y-h-8);skX.lineTo(o.x+h+8,o.y-h+8);skX.moveTo(o.x+h+8,o.y-h-8);skX.lineTo(o.x+h-8,o.y-h+8);skX.stroke();
+ {const a=HX(o),b=HT(o);skX.fillStyle='#ef4444';skX.beginPath();skX.arc(a,b,SH,0,7);skX.fill();skX.strokeStyle='#fff';skX.lineWidth=5;skX.lineCap='round';skX.beginPath();skX.moveTo(a-8,b-8);skX.lineTo(a+8,b+8);skX.moveTo(a+8,b-8);skX.lineTo(a-8,b+8);skX.stroke();}
 }
 function stkChanged(){refreshStk()}
 function selectStk(o){selS=o;refreshStk()}
@@ -411,8 +415,8 @@ function stkMask(){stX.clearRect(0,0,W,H);stks.forEach(o=>sticker(stX,o.k,o.x,o.
 function flatPaint(){const c=mk(),x=c.getContext('2d');x.drawImage(cP,0,0);drawStks(x);return c}
 function stickerDown(p){
  if(selS){const o=selS,h=SBOX(o);
-  if(Math.hypot(p[0]-(o.x+h),p[1]-(o.y-h))<SH+16){stks.splice(stks.indexOf(o),1);selS=null;refreshStk();return}
-  if(Math.hypot(p[0]-(o.x+h),p[1]-(o.y+h))<SH+18){sDrag={o,mode:'size',s0:o.s,d0:Math.max(20,Math.hypot(p[0]-o.x,p[1]-o.y))};return}}
+  if(Math.hypot(p[0]-HX(o),p[1]-HT(o))<SH+16){stks.splice(stks.indexOf(o),1);selS=null;refreshStk();return}
+  if(Math.hypot(p[0]-HX(o),p[1]-HB(o))<SH+18){sDrag={o,mode:'size',s0:o.s,d0:Math.max(20,Math.hypot(p[0]-o.x,p[1]-o.y))};return}}
  const hit=stkAt(p);
  if(hit){stks.splice(stks.indexOf(hit),1);stks.push(hit);selectStk(hit);sDrag={o:hit,mode:'move',dx:hit.x-p[0],dy:hit.y-p[1]};return}
  /* 빈 곳을 누르면 새 스티커가 붙고, 그 스티커가 골라져요 */
