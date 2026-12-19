@@ -19,7 +19,7 @@ function buildHween(T, sc) {
   k.scatter(LN, 4, 24).forEach(function (p, i) { k.place(leaf, i, p[0], .03, p[1], 1, 1, 1, -PI / 2, 0, rnd() * 6); k.color(leaf, i, [OR, PU, YE, PK][i % 4]); });
 
   /* 웃는 달님 */
-  const moon = new T.Group(); moon.position.set(17, 14.5, -50); k.root.add(moon);
+  const moon = new T.Group(); moon.position.set(-3, 15.5, -50); k.root.add(moon);
   k.mesh(new T.CircleGeometry(5, 32), B(0xfff3b0, { fog: false }), 0, 0, 0, moon);
   k.mesh(new T.CircleGeometry(7, 32), B(0xfff3b0, { fog: false, transparent: true, opacity: .25 }), 0, 0, -.1, moon);
   k.mesh(new T.CircleGeometry(.45, 12), dark, -1.6, .8, .05, moon); k.mesh(new T.CircleGeometry(.45, 12), dark, 1.6, .8, .05, moon);
@@ -43,11 +43,21 @@ function buildHween(T, sc) {
   /* 마녀의 집: 오른쪽 뒤. 문이 열리면 꼬마 마녀가 나와서 손을 흔들고 다시 들어가요 */
   const wh = new T.Group(); wh.position.set(9.5, 0, -22); wh.rotation.y = -.22; wh.scale.set(1.15, 1.15, 1.15); k.root.add(wh);
   k.mesh(new T.BoxGeometry(5.2, 4.2, 4), L(0xa8e6c1), 0, 2.1, 0, wh);
-  const wroof = k.mesh(new T.ConeGeometry(4.3, 4.4, 8), L(0x5b3fa0), .2, 6.3, 0, wh); wroof.rotation.z = -.12;
-  k.mesh(new T.SphereGeometry(.35, 10, 8), L(0xffd93d), .75, 8.5, 0, wh);
-  k.mesh(new T.BoxGeometry(.7, 1.6, .7), L(0xc98b5a), -1.6, 5.6, -.6, wh);
+  /* 지붕은 커다란 마녀 모자: 넓은 챙, 노란 띠와 별 장식, 끝이 살짝 꺾인 뾰족 모자. 모자 끝에서 알록달록 반짝 연기 */
+  const hatRoofM = L(0x5b3fa0);
+  k.mesh(new T.CylinderGeometry(4.1, 4.1, .3, 28), hatRoofM, 0, 4.35, 0, wh);
+  const crown = new T.Group(); crown.position.set(0, 4.5, 0); crown.rotation.z = -.08; wh.add(crown);
+  k.mesh(new T.CylinderGeometry(1.6, 2.6, 2.2, 24), hatRoofM, 0, 1.1, 0, crown);
+  k.mesh(new T.CylinderGeometry(2.62, 2.66, .5, 24), L(0xffd93d), 0, .3, 0, crown);
+  const buckle = k.mesh(new T.ShapeGeometry(k.starShape(.45, .2, 5)), B(0xff9a3c), 0, .32, 2.68, crown);
+  const tipA = new T.Group(); tipA.position.set(0, 2.2, 0); crown.add(tipA);
+  k.mesh(new T.CylinderGeometry(.9, 1.6, 1.6, 20), hatRoofM, 0, .8, 0, tipA);
+  const tipB = new T.Group(); tipB.position.set(0, 1.6, 0); tipB.rotation.z = -.7; tipA.add(tipB);
+  k.mesh(new T.ConeGeometry(.9, 1.9, 20), hatRoofM, 0, .95, 0, tipB);
+  const tipBall = k.mesh(new T.SphereGeometry(.32, 10, 8), L(0xffd93d), 0, 1.95, 0, tipB);
   const puffM = [], puffs = [];
-  for (let i = 0; i < 4; i++) { const m = new T.MeshLambertMaterial({ color: [0xd9c2ff, 0xbfe9c9, 0xffd0e6, 0xd9c2ff][i], transparent: true, opacity: 0 }); puffM.push(m); puffs.push(k.mesh(new T.SphereGeometry(.35, 10, 8), m, -1.6, 6.5, -.6, wh)); }
+  for (let i = 0; i < 4; i++) { const m = new T.MeshLambertMaterial({ color: [0xd9c2ff, 0xbfe9c9, 0xffd0e6, 0xfff3a3][i], transparent: true, opacity: 0 }); puffM.push(m); puffs.push(k.mesh(new T.SphereGeometry(.3, 10, 8), m, 0, -9, 0, wh)); }
+  const tipW = new T.Vector3();
   k.mesh(new T.CircleGeometry(.55, 16), B(0xffc266), 1.5, 2.8, 2.02, wh);
   k.mesh(new T.RingGeometry(.55, .7, 16), L(0x5b3fa0), 1.5, 2.8, 2.03, wh);
   /* 문간(어두운 안쪽)과 경첩에 달린 문 */
@@ -92,8 +102,10 @@ function buildHween(T, sc) {
     armR.rotation.z = wave ? 2.4 + Math.sin(t * 9) * .45 : .3; armR.rotation.x = 0;
     armL.rotation.z = wave ? -.5 + Math.sin(t * 4) * .1 : -.3;
     wstar.scale.setScalar(wave ? 1 + Math.abs(Math.sin(t * 9)) * .9 : 1);
-    /* 굴뚝에서 알록달록 연기 */
-    for (let i = 0; i < puffs.length; i++) { const f = ((t * .45 + i / puffs.length) % 1); puffs[i].position.set(-1.6 + Math.sin(f * 6 + i) * .3, 6.6 + f * 2.4, -.6); puffs[i].scale.setScalar(.6 + f * 1.4); puffM[i].opacity = .8 * (1 - f); }
+    /* 모자 끝에서 알록달록 반짝 연기 */
+    tipB.rotation.z = -.7 + Math.sin(t * 1.5) * .08;
+    tipW.set(0, 0, 0); tipBall.localToWorld(tipW); wh.worldToLocal(tipW);
+    for (let i = 0; i < puffs.length; i++) { const f = ((t * .45 + i / puffs.length) % 1); puffs[i].position.set(tipW.x + .3 + f * .8 + Math.sin(f * 6 + i) * .25, tipW.y + .2 + f * 2, tipW.z); puffs[i].scale.setScalar(.5 + f * 1.2); puffM[i].opacity = .8 * (1 - f); }
   });
 
   /* 웃는 호박등 */
@@ -126,7 +138,7 @@ function buildHween(T, sc) {
     k.mesh(new T.SphereGeometry(.09, 8, 6), dark, 0, .4, .66, g).scale.set(1, .7, .5);
     ghosts.push({ g: g, y: y, ph: rnd() * 6, x: x, z: z }); return g;
   }
-  [[-6, 4.5, -10, 1.2], [2, 6, -9, 1.1], [-17, 6, -20, 1.4], [21, 6, -13, 1.3], [-2, 8, -26, 1.2]].forEach(function (p) { ghost(p[0], p[1], p[2], p[3]); });
+  [[-6, 4.5, -10, 1.2], [2, 6, -9, 1.1], [-17, 6, -20, 1.4], [21, 6, -13, 1.3], [-9, 7.5, -26, 1.2]].forEach(function (p) { ghost(p[0], p[1], p[2], p[3]); });
 
   /* 막대사탕과 캔디콘 */
   const swirlTex = k.canvasTex(128, 128, function (x, w, h) { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.strokeStyle = '#b37bff'; x.lineWidth = 12; x.beginPath(); for (let a = 0; a < 18; a += .2) { const r = a * 3.4; x.lineTo(64 + Math.cos(a) * r, 64 + Math.sin(a) * r); } x.stroke(); });
