@@ -387,9 +387,14 @@ function commit(){
  * TV로 보낼 때만 그림 위에 합쳐서 보내요 (예전과 같은 모양). */
 const skX=$('#cStk').getContext('2d');
 const SBOX=o=>o.s*1.12,SH=24; /* 고른 틀 반 크기, 손잡이 반지름 */
-function drawStks(ctx){stks.forEach(o=>sticker(ctx,o.k,o.x,o.y,o.s,o.c))}
+const EDGE=34; /* 스티커 가운데가 종이 끝에서 이만큼 안쪽까지 오면 '버리는 곳' */
+const atEdge=o=>o.x<EDGE||o.y<EDGE||o.x>W-EDGE||o.y>H-EDGE;
+function drawStks(ctx,disp){stks.forEach(o=>{const gone=disp&&sDrag&&sDrag.o===o&&sDrag.mode==='move'&&atEdge(o);if(gone)ctx.globalAlpha=.35;sticker(ctx,o.k,o.x,o.y,o.s,o.c);ctx.globalAlpha=1})}
 function refreshStk(){
- skX.clearRect(0,0,W,H);drawStks(skX);if(!selS)return;
+ skX.clearRect(0,0,W,H);drawStks(skX,true);
+ if(sDrag&&sDrag.mode==='move'&&atEdge(sDrag.o)){ /* 끝으로 끌고 가면 종이 테두리가 빨갛게: 손을 떼면 사라져요 */
+  skX.save();skX.strokeStyle='rgba(239,68,68,.85)';skX.lineWidth=16;skX.setLineDash([22,14]);skX.strokeRect(8,8,W-16,H-16);skX.restore();return}
+ if(!selS)return;
  const o=selS,h=SBOX(o);skX.save();skX.setLineDash([12,9]);skX.lineWidth=4;skX.strokeStyle='#7c3aed';skX.strokeRect(o.x-h,o.y-h,h*2,h*2);skX.restore();
  /* 크기 손잡이 */
  skX.fillStyle='#fff';skX.strokeStyle='#7c3aed';skX.lineWidth=5;skX.beginPath();skX.arc(o.x+h,o.y+h,SH,0,7);skX.fill();skX.stroke();
@@ -414,7 +419,7 @@ function stickerDown(p){
  const o={k:st.sticker,x:p[0],y:p[1],s:STK*(STK_SIZE[st.sticker]||1),c:nextCol()};stks.push(o);selectStk(o);sDrag={o,mode:'move',dx:0,dy:0};
 }
 function stickerMove(p){if(!sDrag)return;const o=sDrag.o;
- if(sDrag.mode==='move'){o.x=Math.max(0,Math.min(W,p[0]+sDrag.dx));o.y=Math.max(0,Math.min(H,p[1]+sDrag.dy))}
+ if(sDrag.mode==='move'){o.x=Math.max(-60,Math.min(W+60,p[0]+sDrag.dx));o.y=Math.max(-60,Math.min(H+60,p[1]+sDrag.dy))}
  else o.s=Math.max(22,Math.min(300,sDrag.s0*Math.hypot(p[0]-o.x,p[1]-o.y)/sDrag.d0));
  refreshStk()}
 function refreshGlit(){glData=glX.getImageData(0,0,W,H).data;if(glPts.length)glPts=glPts.filter(p=>{const x=p[0]|0,y=p[1]|0;return x>=0&&y>=0&&x<W&&y<H&&glData[(y*W+x)*4+3]>60})}
@@ -437,7 +442,7 @@ paper.addEventListener('pointerdown',e=>{
 });
 paper.addEventListener('pointermove',e=>{if(!drawing||e.pointerId!==activeId)return;if(st.mode==='sticker'){stickerMove(pos(e));return}const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
  for(const ev of evs){const p=pos(ev);paintStep(last,p);last=p}schedule()});
-['pointerup','pointercancel'].forEach(n=>paper.addEventListener(n,e=>{if(!drawing||e.pointerId!==activeId)return;drawing=false;activeId=null;if(st.mode==='sticker'){sDrag=null;return}clearInterval(sprayT);if(raf){cancelAnimationFrame(raf);raf=0}commit();
+['pointerup','pointercancel'].forEach(n=>paper.addEventListener(n,e=>{if(!drawing||e.pointerId!==activeId)return;drawing=false;activeId=null;if(st.mode==='sticker'){const d=sDrag;sDrag=null;if(d&&d.mode==='move'&&atEdge(d.o)){stks.splice(stks.indexOf(d.o),1);if(selS===d.o)selS=null;toast('스티커를 버렸어요')}refreshStk();return}clearInterval(sprayT);if(raf){cancelAnimationFrame(raf);raf=0}commit();
  if(st.mode==='tool'&&(st.tool==='glitter'||st.tool==='eraser'))refreshGlit()}));
 
 
