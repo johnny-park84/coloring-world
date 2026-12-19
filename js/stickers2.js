@@ -1,4 +1,4 @@
-/* 태블릿 테마별 무늬 도장과 스티커 (바닷속, 우주, 설날, 공룡, 놀이공원, 무지개 나라)
+/* 태블릿 테마별 무늬 도장과 스티커 (바닷속, 우주, 설날, 공룡, 놀이공원, 무지개 나라, 할로윈)
  * extShape: 도장 (고른 색 한 가지로 찍혀요), extSticker: 스티커 (여러 색). 처리하면 true를 돌려줘요. */
 function extShape(x, kind, s, color) {
   const W = color === '#ffffff' ? '#e11d48' : '#ffffff', PI = Math.PI;
@@ -74,6 +74,19 @@ function extShape(x, kind, s, color) {
     case 'bflyS': [-1, 1].forEach(d => { x.beginPath(); x.ellipse(d * s * .42, -s * .25, s * .4, s * .34, d * .5, 0, 7); x.fill(); x.beginPath(); x.ellipse(d * s * .34, s * .35, s * .28, s * .24, -d * .5, 0, 7); x.fill(); });
       x.fillStyle = W; [-1, 1].forEach(d => circ(d * s * .45, -s * .28, s * .1)); x.fillStyle = color; x.strokeStyle = W; x.lineWidth = s * .05; x.beginPath(); x.ellipse(0, 0, s * .1, s * .55, 0, 0, 7); x.fill(); x.stroke();
       x.strokeStyle = color; x.lineWidth = s * .06; x.lineCap = 'round'; x.beginPath(); x.moveTo(-s * .04, -s * .5); x.quadraticCurveTo(-s * .2, -s * .85, -s * .35, -s * .9); x.moveTo(s * .04, -s * .5); x.quadraticCurveTo(s * .2, -s * .85, s * .35, -s * .9); x.stroke(); break;
+    /* 할로윈 (귀엽게) */
+    case 'pumpkinS': [-.38, 0, .38].forEach(d => { x.beginPath(); x.ellipse(d * s, s * .1, s * .36, s * .5, 0, 0, 7); x.fill(); }); x.fillRect(-s * .06, -s * .62, s * .12, s * .22);
+      x.fillStyle = W; [-1, 1].forEach(d => poly([[d * .32, -.08], [d * .18, .1], [d * .46, .1]])); x.beginPath(); x.arc(0, s * .2, s * .26, .2, PI - .2); x.lineTo(0, s * .3); x.closePath(); x.fill(); break;
+    case 'ghostS': x.beginPath(); x.moveTo(-s * .55, s * .7); x.lineTo(-s * .55, -s * .1); x.arc(0, -s * .1, s * .55, PI, 0); x.lineTo(s * .55, s * .7);
+      for (let i = 0; i < 4; i++) { const x1 = s * (.55 - (i + 1) * .275); x.quadraticCurveTo(x1 + s * .14, s * .45, x1, s * .7); } x.fill();
+      x.fillStyle = W; circ(-s * .2, -s * .1, s * .09); circ(s * .2, -s * .1, s * .09); x.beginPath(); x.ellipse(0, s * .12, s * .08, s * .1, 0, 0, 7); x.fill(); break;
+    case 'batS': circ(0, 0, s * .3); poly([[-.12, -.24], [-.2, -.5], [-.02, -.28]]); poly([[.12, -.24], [.2, -.5], [.02, -.28]]);
+      [-1, 1].forEach(d => { x.beginPath(); x.moveTo(d * s * .2, -s * .05); x.quadraticCurveTo(d * s * .6, -s * .5, d * s * .95, -s * .2); x.quadraticCurveTo(d * s * .8, -s * .05, d * s * .85, s * .15); x.quadraticCurveTo(d * s * .62, s * .02, d * s * .55, s * .2); x.quadraticCurveTo(d * s * .4, s * .05, d * s * .2, s * .15); x.closePath(); x.fill(); });
+      x.fillStyle = W; circ(-s * .11, -s * .04, s * .07); circ(s * .11, -s * .04, s * .07); break;
+    case 'candyS': x.beginPath(); x.ellipse(0, 0, s * .4, s * .3, 0, 0, 7); x.fill(); poly([[-.38, 0], [-.85, -.32], [-.85, .32]]); poly([[.38, 0], [.85, -.32], [.85, .32]]);
+      x.strokeStyle = W; x.lineWidth = s * .08; x.beginPath(); x.moveTo(-s * .15, -s * .26); x.lineTo(-s * .05, s * .27); x.moveTo(s * .12, -s * .27); x.lineTo(s * .22, s * .24); x.stroke(); break;
+    case 'webS': x.strokeStyle = color; x.lineWidth = s * .07; x.lineCap = 'round'; x.beginPath(); for (let i = 0; i < 8; i++) { const a = i * PI / 4; x.moveTo(0, 0); x.lineTo(Math.cos(a) * s * .85, Math.sin(a) * s * .85); } x.stroke();
+      [.3, .55, .8].forEach(r => { x.beginPath(); for (let i = 0; i <= 8; i++) { const a = i * PI / 4, b = (i - .5) * PI / 4; if (!i) x.moveTo(Math.cos(a) * r * s, Math.sin(a) * r * s); else x.quadraticCurveTo(Math.cos(b) * r * s * .78, Math.sin(b) * r * s * .78, Math.cos(a) * r * s, Math.sin(a) * r * s); } x.stroke(); }); break;
     default: return false;
   }
   return true;
@@ -174,6 +187,28 @@ function extSticker(x, kind, col, color, ell, K) {
       line([[-.12, -.08], [.12, -.08]], '#be185d', .06); line([[-.86, -.1], [-.98, -.2]], '#be185d', .05); line([[.86, -.1], [.98, -.2]], '#be185d', .05); break;
     case 'rbheart': { heartPath(x, 0, .02, .82); x.save(); x.clip(); ['#ff5a5f', '#ff9f43', '#ffd93d', '#6bcb77', '#4dabf7', '#6c63ff', '#b37bff'].forEach((c, i) => { x.fillStyle = c; x.fillRect(-1.2, -.95 + i * .27, 2.4, .28); }); x.restore();
       heartPath(x, 0, .02, .82); x.strokeStyle = 'rgba(0,0,0,.18)'; x.lineWidth = .04; x.stroke(); ell(-.35, -.3, .1, .14, 'rgba(255,255,255,.6)'); break; }
+    /* 할로윈 (귀엽게) */
+    case 'witchhat': ell(0, .45, .95, .2, '#7c3aed', '#4c1d95', .05); poly([[-.5, .4], [.15, -.95], [.32, -.75], [.5, .4]], '#8b5cf6', '#4c1d95', .05); rr(-.5, .2, 1, .2, .04, '#fb923c', '#c2410c', .04);
+      star(.05, -.15, .14, .06, '#fde047'); ell(.33, -.78, .09, .09, '#fde047'); break;
+    case 'jacko': [-.5, 0, .5].forEach(d => ell(d, .1, .5, .72, '#fb923c', '#c2410c', .05)); rr(-.08, -.9, .16, .3, .06, '#65a30d');
+      poly([[-.45, -.15], [-.2, -.15], [-.32, -.38]], '#fde68a'); poly([[.45, -.15], [.2, -.15], [.32, -.38]], '#fde68a');
+      x.beginPath(); x.arc(0, .15, .42, .25, PI - .25); x.quadraticCurveTo(0, .48, Math.cos(.25) * .42, .15 + Math.sin(.25) * .42); x.fillStyle = '#fde68a'; x.fill();
+      ell(-.62, .2, .1, .07, '#f9a8d4'); ell(.62, .2, .1, .07, '#f9a8d4'); break;
+    case 'ghostK': x.beginPath(); x.moveTo(-.65, .85); x.lineTo(-.65, -.15); x.arc(0, -.15, .65, PI, 0); x.lineTo(.65, .85);
+      for (let i = 0; i < 4; i++) { const x1 = .65 - (i + 1) * .325; x.quadraticCurveTo(x1 + .16, .6, x1, .85); } x.fillStyle = '#fff'; x.fill(); x.strokeStyle = '#a78bfa'; x.lineWidth = .05; x.stroke();
+      ell(-.24, -.15, .09, .11, '#3b2d5c'); ell(.24, -.15, .09, .11, '#3b2d5c'); ell(-.42, .08, .11, .07, '#f9a8d4'); ell(.42, .08, .11, .07, '#f9a8d4'); ell(0, .12, .1, .12, '#3b2d5c'); break;
+    case 'batK': [-1, 1].forEach(d => { x.beginPath(); x.moveTo(d * .2, -.1); x.quadraticCurveTo(d * .6, -.65, d * 1, -.3); x.quadraticCurveTo(d * .85, -.05, d * .92, .2); x.quadraticCurveTo(d * .65, .02, d * .58, .28); x.quadraticCurveTo(d * .42, .05, d * .2, .2); x.closePath(); x.fillStyle = '#8b5cf6'; x.fill(); x.strokeStyle = '#4c1d95'; x.lineWidth = .04; x.stroke(); });
+      poly([[-.22, -.25], [-.3, -.6], [-.05, -.35]], '#7c3aed'); poly([[.22, -.25], [.3, -.6], [.05, -.35]], '#7c3aed'); ell(0, 0, .34, .32, '#7c3aed', '#4c1d95', .04);
+      ell(-.12, -.05, .09, .1, '#fff'); ell(.12, -.05, .09, .1, '#fff'); ell(-.11, -.04, .045, .05, '#3b2d5c'); ell(.13, -.04, .045, .05, '#3b2d5c'); poly([[-.06, .12], [-.02, .2], [.02, .12]], '#fff'); break;
+    case 'candycorn': poly([[-.55, .8], [.55, .8], [0, -.85]], '#fff7ed', 'rgba(0,0,0,.15)', .04); x.save(); x.beginPath(); x.moveTo(-.55, .8); x.lineTo(.55, .8); x.lineTo(0, -.85); x.closePath(); x.clip();
+      x.fillStyle = '#fde047'; x.fillRect(-1, .3, 2, .6); x.fillStyle = '#fb923c'; x.fillRect(-1, -.25, 2, .55); x.restore(); ell(-.12, .1, .05, .06, '#3b2d5c'); ell(.12, .1, .05, .06, '#3b2d5c'); break;
+    case 'wcandy': poly([[-.4, 0], [-.95, -.38], [-.85, 0], [-.95, .38]], '#f472b6', '#be185d', .04); poly([[.4, 0], [.95, -.38], [.85, 0], [.95, .38]], '#f472b6', '#be185d', .04);
+      ell(0, 0, .45, .38, '#a78bfa', '#6d28d9', .05); line([[-.2, -.32], [-.05, .34]], '#fff', .1); line([[.12, -.35], [.27, .3]], '#fff', .1); break;
+    case 'eyemask': x.beginPath(); x.moveTo(-.95, -.2); x.quadraticCurveTo(-.5, -.6, 0, -.25); x.quadraticCurveTo(.5, -.6, .95, -.2); x.quadraticCurveTo(.9, .35, .45, .35); x.quadraticCurveTo(.1, .35, 0, .12); x.quadraticCurveTo(-.1, .35, -.45, .35); x.quadraticCurveTo(-.9, .35, -.95, -.2); x.closePath();
+      x.fillStyle = '#8b5cf6'; x.fill(); x.strokeStyle = '#4c1d95'; x.lineWidth = .05; x.stroke(); ell(-.45, -.02, .2, .14, '#fff'); ell(.45, -.02, .2, .14, '#fff'); star(-.8, -.5, .12, .05, '#fde047'); star(.8, -.5, .12, .05, '#fde047'); break;
+    case 'catears': rr(-.9, .45, 1.8, .16, .08, '#3b2d5c'); [-1, 1].forEach(d => { poly([[d * .2, .5], [d * .55, -.7], [d * .85, .5]], '#3b2d5c'); poly([[d * .33, .4], [d * .55, -.35], [d * .74, .4]], '#f9a8d4'); }); break;
+    case 'broom': line([[-.85, -.75], [.35, .45]], '#a16207', .12); poly([[.25, .3], [.5, .55], [.95, .95], [.6, .98], [.15, .75], [.05, .55]], '#fcd34d', '#b45309', .04);
+      line([[.18, .38], [.45, .62]], '#b45309', .08); [[.35, .85], [.55, .9], [.75, .92]].forEach(q => line([[q[0] - .15, q[1] - .25], q], '#d97706', .03)); break;
     default: return false;
   }
   return true;
