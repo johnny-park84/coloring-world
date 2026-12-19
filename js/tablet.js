@@ -410,7 +410,7 @@ function stickerDown(p){
   if(Math.hypot(p[0]-(o.x+h),p[1]-(o.y+h))<SH+18){sDrag={o,mode:'size',s0:o.s,d0:Math.max(20,Math.hypot(p[0]-o.x,p[1]-o.y))};return}}
  const hit=stkAt(p);
  if(hit){stks.splice(stks.indexOf(hit),1);stks.push(hit);selectStk(hit);sDrag={o:hit,mode:'move',dx:hit.x-p[0],dy:hit.y-p[1]};return}
- if(selS){selS=null;refreshStk();return} /* 고른 게 있을 때 빈 곳을 누르면 고르기만 풀어요 */
+ /* 빈 곳을 누르면 새 스티커가 붙고, 그 스티커가 골라져요 */
  const o={k:st.sticker,x:p[0],y:p[1],s:STK*(STK_SIZE[st.sticker]||1),c:nextCol()};stks.push(o);selectStk(o);sDrag={o,mode:'move',dx:0,dy:0};
 }
 function stickerMove(p){if(!sDrag)return;const o=sDrag.o;
